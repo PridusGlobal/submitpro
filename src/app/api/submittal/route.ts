@@ -92,8 +92,22 @@ export async function POST(req: Request) {
     return Response.json({ submittal: toolUse.input as Submittal });
   } catch (err) {
     console.error("Submittal generation failed", err);
+    if (err instanceof Anthropic.APIError) {
+      const detail = `${err.status ?? ""} ${err.type ?? ""}`.trim();
+      const reason =
+        err.status === 401
+          ? "The AI key was rejected. Check ANTHROPIC_API_KEY in Vercel."
+          : err.status === 400 && /credit/i.test(err.message)
+            ? "The AI account has no credit. Add credit at console.anthropic.com."
+            : err.status === 404
+              ? "The AI model name was not found."
+              : err.status === 429
+                ? "Too many requests right now. Please wait a minute and try again."
+                : "The AI service returned an error.";
+      return Response.json({ error: `${reason} (${detail}: ${err.message.slice(0, 160)})` }, { status: 502 });
+    }
     return Response.json(
-      { error: "Something went wrong while writing the submittal. Please try again in a minute." },
+      { error: `Something went wrong while writing the submittal: ${err instanceof Error ? err.message.slice(0, 160) : "unknown error"}` },
       { status: 502 },
     );
   }
