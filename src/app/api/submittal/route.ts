@@ -1,0 +1,100 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { auth } from "@clerk/nextjs/server";
+import { SYSTEM_PROMPT, SUBMITTAL_TOOL, type Submittal } from "@/lib/submittal";
+
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
+const MODEL = process.env.SUBMITPRO_MODEL || "claude-sonnet-5-5";
+const MAX_FILE_BYTES = 4 * 1024 * 1024; // 4 MB
+
+export async function POST(req: Request) {
+  const { userId } = await auth();
+  if (!userId) {
+    return Response.json({ error: "Please sign in first." }, { status: 401 });
+  }
+  if (!process.env.ANTHROPIC_API_KEY) {
+    return Response.json(
+      { error: "The AI key is not set up yet. Add ANTHROPIC_API_KEY in Vercel settings." },
+      { status: 500 },
+    );
+  }
+
+  const form = await req.formData();
+  const jd = String(form.get("jd") || "").trim();
+  const pastedResume = String(form.get("resumeText") || "").trim();
+  const file = form.get("resume");
+
+  if (jd.length < 50) {
+    return Response.json({ error: "Please paste the full job description." }, { status: 400 });
+  }
+
+  // Build the resume part of the message: a PDF goes to Claude as a document,
+  // a Word file or plain text goes as text.
+  const resumeBlocks: Anthropic.ContentBlockParam[] = [];
+  if (file instanceof File && file.size > 0) {
+    if (file.size > MAX_FILE_BYTES) {
+      return Response.json({ error: "That file is over 4 MB. Please use a smaller file." }, { status: 400 });
+    }
+    const name = file.name.toLowerCase();
+    const bytes = Buffer.from(await file.arrayBuffer());
+    if (name.endsWith(".pdf")) {
+      resumeBlocks.push({
+        type: "document",
+        source: { type: "base64", media_type: "application/pdf", data: bytes.toString("base64") },
+        title: "Candidate resume",
+      });
+    } else if (name.endsWith(".docx")) {
+      const mammoth = await import("mammoth");
+      const { value } = await mammoth.extractRawText({ buffer: bytes });
+      if (!value.trim()) {
+        return Response.json({ error: "Could not read text from that Word file." }, { status: 400 });
+      }
+      resumeBlocks.push({ type: "text", text: `CANDIDATE RESUME:\n${value}` });
+    } else if (name.endsWith(".txt")) {
+      resumeBlocks.push({ type: "text", text: `CANDIDATE RESUME:\n${bytes.toString("utf8")}` });
+    } else {
+      return Response.json(
+        { error: "Please upload a PDF or Word (.docx) file, or paste the resume text." },
+        { status: 400 },
+      );
+    }
+  } else if (pastedResume.length >= 100) {
+    resumeBlocks.push({ type: "text", text: `CANDIDATE RESUME:\n${pastedResume}` });
+  } else {
+    return Response.json({ error: "Please upload a resume or paste its text." }, { status: 400 });
+  }
+
+  const client = new Anthropic();
+  try {
+    const message = await client.messages.create({
+      model: MODEL,
+      max_tokens: 4000,
+      system: SYSTEM_PROMPT,
+      tools: [SUBMITTAL_TOOL],
+      tool_choice: { type: "tool", name: SUBMITTAL_TOOL.name },
+      messages: [
+        {
+          role: "user",
+          content: [
+            ...resumeBlocks,
+            { type: "text", text: `JOB DESCRIPTION:\n${jd}` },
+            { type: "text", text: "Build the submittal for this candidate and job." },
+          ],
+        },
+      ],
+    });
+
+    const toolUse = message.content.find((b) => b.type === "tool_use");
+    if (!toolUse || toolUse.type !== "tool_use") {
+      return Response.json({ error: "The AI did not return a submittal. Please try again." }, { status: 502 });
+    }
+    return Response.json({ submittal: toolUse.input as Submittal });
+  } catch (err) {
+    console.error("Submittal generation failed", err);
+    return Response.json(
+      { error: "Something went wrong while writing the submittal. Please try again in a minute." },
+      { status: 502 },
+    );
+  }
+}
