@@ -10,7 +10,12 @@ export default function DashboardPage() {
           <Link href="/" className="logo">
             Submit<span>Pro</span>
           </Link>
-          <UserButton />
+          <div className="nav-links">
+            <Link href="/dashboard/billing" className="nav-signin">
+              Plans &amp; billing
+            </Link>
+            <UserButton />
+          </div>
         </div>
       </nav>
       <main className="wrap app-main">

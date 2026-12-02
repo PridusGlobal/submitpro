@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { auth } from "@clerk/nextjs/server";
 import { SYSTEM_PROMPT, SUBMITTAL_TOOL, normalizeSubmittal } from "@/lib/submittal";
+import { allowanceOf, consumeOne, getBilling } from "@/lib/billing";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -13,6 +14,21 @@ export async function POST(req: Request) {
   if (!userId) {
     return Response.json({ error: "Please sign in first." }, { status: 401 });
   }
+  // Check the agency still has submittals left before spending AI credit
+  const billing = await getBilling(userId);
+  const allowance = allowanceOf(billing);
+  if (!allowance.source) {
+    return Response.json(
+      {
+        error: allowance.plan
+          ? `You've used all ${allowance.planLimit} submittals on your ${allowance.planName} plan this month. Upgrade or buy a submittal pack to keep going.`
+          : "You've used your 10 free submittals. Choose a plan or buy a submittal pack to keep going.",
+        code: "limit_reached",
+      },
+      { status: 402 },
+    );
+  }
+
   if (!process.env.ANTHROPIC_API_KEY) {
     return Response.json(
       { error: "The AI key is not set up yet. Add ANTHROPIC_API_KEY in Vercel settings." },
@@ -97,6 +113,12 @@ export async function POST(req: Request) {
         { error: "The AI returned an incomplete submittal. Please click Create submittal again." },
         { status: 502 },
       );
+    }
+    // Count it only once the submittal was actually produced
+    try {
+      await consumeOne(userId, billing, allowance.source);
+    } catch (err) {
+      console.error("Could not record usage", err);
     }
     return Response.json({ submittal });
   } catch (err) {

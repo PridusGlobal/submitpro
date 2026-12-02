@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import type { Submittal } from "@/lib/submittal";
+import UsageBar from "./UsageBar";
 
 const STATUS_LABEL = { met: "Met", partial: "Partial", gap: "Gap" } as const;
 
@@ -13,6 +15,8 @@ export default function SubmittalBuilder() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<Submittal | null>(null);
+  const [limitHit, setLimitHit] = useState(false);
+  const [usageKey, setUsageKey] = useState(0);
 
   const [logo, setLogo] = useState("");
   const [logoError, setLogoError] = useState("");
@@ -77,6 +81,7 @@ export default function SubmittalBuilder() {
   async function generate(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setLimitHit(false);
     setLoading(true);
     setResult(null);
     const body = new FormData();
@@ -86,8 +91,10 @@ export default function SubmittalBuilder() {
     try {
       const res = await fetch("/api/submittal", { method: "POST", body });
       const data = await res.json();
+      if (data.code === "limit_reached") setLimitHit(true);
       if (!res.ok) throw new Error(data.error || "Something went wrong.");
       setResult(data.submittal);
+      setUsageKey((k) => k + 1);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
@@ -98,6 +105,7 @@ export default function SubmittalBuilder() {
   if (result) {
     return (
       <div>
+        <UsageBar refreshKey={usageKey} />
         <div className="toolbar no-print">
           <button className="btn" onClick={() => window.print()}>
             Download PDF
@@ -133,6 +141,7 @@ export default function SubmittalBuilder() {
 
   return (
     <form className="builder" onSubmit={generate}>
+      <UsageBar refreshKey={usageKey} />
       <h1>New submittal</h1>
       <p className="sub-small">Upload a resume and paste the job description. It takes about 30 seconds.</p>
 
@@ -173,7 +182,16 @@ export default function SubmittalBuilder() {
         <textarea rows={10} required value={jd} onChange={(e) => setJd(e.target.value)} />
       </label>
 
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <p className="error">
+          {error}{" "}
+          {limitHit && (
+            <Link href="/dashboard/billing" className="usage-link">
+              See plans →
+            </Link>
+          )}
+        </p>
+      )}
 
       <button className="btn" type="submit" disabled={loading}>
         {loading ? "Writing the submittal… (about 30 seconds)" : "Create submittal"}

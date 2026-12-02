@@ -6,7 +6,7 @@ const plans = [
     price: "$0.50",
     unit: "/submittal",
     who: "Try it, no commitment",
-    perks: ["10 free submittals to start", "No card needed", "PDF export"],
+    perks: ["10 free submittals to start", "Then prepaid packs from $25", "Credits never expire"],
   },
   {
     name: "Starter",
