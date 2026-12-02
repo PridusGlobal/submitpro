@@ -24,6 +24,13 @@ export default function SubmittalBuilder() {
     } catch {}
   }, []);
 
+  // The PDF file name the browser suggests comes from the page title
+  useEffect(() => {
+    document.title = result
+      ? `Submittal - ${result.candidate_name}${agency ? ` - ${agency}` : ""}`
+      : "SubmitPro — New submittal";
+  }, [result, agency]);
+
   function saveAgency(value: string) {
     setAgency(value);
     try {

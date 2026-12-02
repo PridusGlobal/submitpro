@@ -127,10 +127,14 @@ h2 { font-size: clamp(26px, 3.6vw, 36px); letter-spacing: -0.8px; font-weight: 8
 .notes ul { padding-left: 20px; }
 
 @media print {
+  /* Zero page margin stops the browser printing its own date, URL and page numbers */
+  @page { size: letter; margin: 0; }
   .no-print { display: none !important; }
-  .paper { border: 0; box-shadow: none; padding: 0; max-width: none; }
-  .app-main { padding: 0; }
+  .app-main { padding: 0; max-width: none; }
+  .paper { border: 0; box-shadow: none; border-radius: 0; max-width: none; padding: 0.6in 0.65in; }
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .req tr, .role, .skills div, .paper-head, .two-col > div { break-inside: avoid; }
+  .paper h3 { break-after: avoid; }
 }
 @media (max-width: 600px) {
   .paper { padding: 22px; }
