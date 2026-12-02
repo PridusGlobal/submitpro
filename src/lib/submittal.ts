@@ -25,10 +25,11 @@ Rules:
 - Use ONLY facts stated in the resume. Never invent skills, years, employers, numbers or certifications. If something is unclear, leave it out or flag it in recruiter_notes.
 - Remove all contact details: no email, phone, street address, LinkedIn or other links. Show the candidate as first name plus last initial (for example "Priya S.").
 - Identify the job's must-have requirements (usually 4 to 8). For each, mark "met", "partial" or "gap" and give one short line of evidence from the resume. Be honest about gaps; a recruiter's credibility depends on it.
-- why_this_candidate: 2 to 4 sentences in plain business English on why this person fits THIS role, leading with the strongest match.
+- Mark "met" only when the resume shows every named skill or condition in that requirement. If any named item is missing or unclear (for example the requirement lists HTL and the resume never mentions it), mark "partial" and say which item is missing.
+- why_this_candidate: 2 to 4 sentences written FOR THE CLIENT in plain business English, leading with the strongest match to this role. State any important gap factually and neutrally (for example "His AEM work has been front-end; Java/OSGi back-end experience is not shown"). Never use recruiter-to-recruiter language such as "a stretch", "long shot", "don't submit" or advice on whether to submit; put that judgement in recruiter_notes instead.
 - Group skills into clear categories (for example Languages, Frameworks, Cloud, Tools, Domain). Put each skill in one place only; do not dump everything into one list.
 - Experience: most recent first, at most 4 roles, 2 to 3 short highlights each, picked for relevance to the job.
-- recruiter_notes: short private notes for the recruiter, such as items to verify before sending (visa, notice period, an unexplained gap). Use an empty list if none.
+- recruiter_notes: short private notes for the recruiter, such as items to verify before sending (visa, notice period, an unexplained gap), and your frank view on whether this candidate is worth submitting. Use an empty list if none.
 - fit_rating must reflect musts_met out of musts_total: Strong fit when nearly all are met, Weak fit when most are gaps.
 - Write in US English. Be concise and specific.`;
 

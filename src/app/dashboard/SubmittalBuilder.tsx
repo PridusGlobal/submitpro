@@ -74,6 +74,12 @@ export default function SubmittalBuilder() {
           </button>
           <span className="hint">Tip: in the print window, choose &quot;Save as PDF&quot;.</span>
         </div>
+        {(result.fit_rating === "Weak fit" || result.fit_rating === "Partial fit") && (
+          <div className={`fit-warning no-print ${result.fit_rating === "Weak fit" ? "weak" : ""}`}>
+            <strong>{result.fit_rating}:</strong> this candidate meets {result.musts_met} of {result.musts_total}{" "}
+            must-haves. Consider whether to submit, and read your private notes below first. (This box is not printed.)
+          </div>
+        )}
         <SubmittalView s={result} agency={agency} />
         {result.recruiter_notes.length > 0 && (
           <div className="notes no-print">
