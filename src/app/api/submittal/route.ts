@@ -72,14 +72,18 @@ export async function POST(req: Request) {
       max_tokens: 4000,
       system: SYSTEM_PROMPT,
       tools: [SUBMITTAL_TOOL],
-      tool_choice: { type: "tool", name: SUBMITTAL_TOOL.name },
+      // This model does not accept a forced tool choice; the prompt requires the tool instead
+      tool_choice: { type: "auto" },
       messages: [
         {
           role: "user",
           content: [
             ...resumeBlocks,
             { type: "text", text: `JOB DESCRIPTION:\n${jd}` },
-            { type: "text", text: "Build the submittal for this candidate and job." },
+            {
+              type: "text",
+              text: "Build the submittal for this candidate and job. Respond only by calling the build_submittal tool.",
+            },
           ],
         },
       ],
