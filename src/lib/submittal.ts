@@ -17,6 +17,84 @@ export type Submittal = {
   recruiter_notes: string[];
 };
 
+// The AI usually returns exactly the right shape, but not always. Repair anything
+// missing or mistyped so the page never crashes while showing a submittal.
+const FITS = ["Strong fit", "Good fit", "Partial fit", "Weak fit"] as const;
+const STATUSES = ["met", "partial", "gap"] as const;
+
+function str(v: unknown): string {
+  if (typeof v === "string") return v.trim();
+  if (typeof v === "number") return String(v);
+  return "";
+}
+function strList(v: unknown): string[] {
+  if (Array.isArray(v)) return v.map(str).filter(Boolean);
+  if (typeof v === "string") return v.split(/\n|;|•/).map((x) => x.trim()).filter(Boolean);
+  return [];
+}
+function objList(v: unknown): Record<string, unknown>[] {
+  if (typeof v === "string") {
+    try {
+      v = JSON.parse(v);
+    } catch {
+      return [];
+    }
+  }
+  return Array.isArray(v) ? v.filter((x): x is Record<string, unknown> => !!x && typeof x === "object") : [];
+}
+function int(v: unknown): number {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && n >= 0 ? n : 0;
+}
+
+export function normalizeSubmittal(raw: unknown): Submittal | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+
+  const requirements = objList(r.requirements)
+    .map((x) => {
+      const s = str(x.status).toLowerCase();
+      return {
+        requirement: str(x.requirement),
+        status: ((STATUSES as readonly string[]).includes(s) ? s : "partial") as RequirementStatus,
+        evidence: str(x.evidence),
+      };
+    })
+    .filter((x) => x.requirement);
+
+  const musts_total = int(r.musts_total) || requirements.length;
+  const musts_met = Math.min(int(r.musts_met), musts_total);
+  const fitRaw = str(r.fit_rating).toLowerCase();
+  const fit_rating = FITS.find((f) => fitRaw.startsWith(f.split(" ")[0].toLowerCase())) ?? "Partial fit";
+
+  const s: Submittal = {
+    candidate_name: str(r.candidate_name) || "Candidate",
+    headline: str(r.headline),
+    fit_rating,
+    musts_met,
+    musts_total,
+    why_this_candidate: str(r.why_this_candidate),
+    requirements,
+    skills: objList(r.skills)
+      .map((x) => ({ category: str(x.category) || "Skills", items: strList(x.items) }))
+      .filter((x) => x.items.length),
+    experience: objList(r.experience)
+      .map((x) => ({
+        title: str(x.title),
+        company: str(x.company),
+        dates: str(x.dates),
+        highlights: strList(x.highlights),
+      }))
+      .filter((x) => x.title || x.company),
+    education: strList(r.education),
+    certifications: strList(r.certifications),
+    recruiter_notes: strList(r.recruiter_notes),
+  };
+  // A submittal with no summary and no requirements is not usable
+  if (!s.why_this_candidate && s.requirements.length === 0) return null;
+  return s;
+}
+
 export const SYSTEM_PROMPT = `You are an expert US staffing recruiter writing a candidate submittal that a hiring manager will read.
 
 You receive a candidate's resume and a job description. Produce a client-ready submittal by calling the build_submittal tool.

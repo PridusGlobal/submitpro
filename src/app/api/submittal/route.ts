@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { auth } from "@clerk/nextjs/server";
-import { SYSTEM_PROMPT, SUBMITTAL_TOOL, type Submittal } from "@/lib/submittal";
+import { SYSTEM_PROMPT, SUBMITTAL_TOOL, normalizeSubmittal } from "@/lib/submittal";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -90,10 +90,15 @@ export async function POST(req: Request) {
     });
 
     const toolUse = message.content.find((b) => b.type === "tool_use");
-    if (!toolUse || toolUse.type !== "tool_use") {
-      return Response.json({ error: "The AI did not return a submittal. Please try again." }, { status: 502 });
+    const submittal = toolUse && toolUse.type === "tool_use" ? normalizeSubmittal(toolUse.input) : null;
+    if (!submittal) {
+      console.error("Unusable AI response", JSON.stringify(message.content).slice(0, 2000));
+      return Response.json(
+        { error: "The AI returned an incomplete submittal. Please click Create submittal again." },
+        { status: 502 },
+      );
     }
-    return Response.json({ submittal: toolUse.input as Submittal });
+    return Response.json({ submittal });
   } catch (err) {
     console.error("Submittal generation failed", err);
     if (err instanceof Anthropic.APIError) {
