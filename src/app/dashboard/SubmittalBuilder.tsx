@@ -14,15 +14,51 @@ export default function SubmittalBuilder() {
   const [error, setError] = useState("");
   const [result, setResult] = useState<Submittal | null>(null);
 
-  // Remember the agency name on this browser
+  const [logo, setLogo] = useState("");
+  const [logoError, setLogoError] = useState("");
+
+  // Remember the agency name and logo on this browser
   useEffect(() => {
     try {
       const saved = localStorage.getItem("submitpro-agency");
+      const savedLogo = localStorage.getItem("submitpro-logo");
       // Read after mount so server and browser render the same first frame
       // eslint-disable-next-line react-hooks/set-state-in-effect
       if (saved) setAgency(saved);
+      if (savedLogo) setLogo(savedLogo);
     } catch {}
   }, []);
+
+  async function chooseLogo(f: File | undefined) {
+    setLogoError("");
+    if (!f) return;
+    if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(f.type)) {
+      setLogoError("Please choose a PNG, JPG, WebP or SVG image.");
+      return;
+    }
+    if (f.size > 2 * 1024 * 1024) {
+      setLogoError("That image is over 2 MB. Please use a smaller one.");
+      return;
+    }
+    try {
+      const dataUrl = await shrinkImage(f);
+      setLogo(dataUrl);
+      try {
+        localStorage.setItem("submitpro-logo", dataUrl);
+      } catch {
+        setLogoError("Logo added, but this browser could not save it for next time.");
+      }
+    } catch {
+      setLogoError("Could not read that image. Please try another file.");
+    }
+  }
+
+  function removeLogo() {
+    setLogo("");
+    try {
+      localStorage.removeItem("submitpro-logo");
+    } catch {}
+  }
 
   // The PDF file name the browser suggests comes from the page title
   useEffect(() => {
@@ -80,7 +116,7 @@ export default function SubmittalBuilder() {
             must-haves. Consider whether to submit, and read your private notes below first. (This box is not printed.)
           </div>
         )}
-        <SubmittalView s={result} agency={agency} />
+        <SubmittalView s={result} agency={agency} logo={logo} />
         {result.recruiter_notes.length > 0 && (
           <div className="notes no-print">
             <h3>Private notes for you (not printed)</h3>
@@ -104,6 +140,22 @@ export default function SubmittalBuilder() {
         Your agency name (shown on the submittal)
         <input value={agency} onChange={(e) => saveAgency(e.target.value)} placeholder="e.g. Pridus Global" />
       </label>
+
+      <div className="logo-field">
+        <span className="field-label">Agency logo (optional, shown at the top of every submittal)</span>
+        {logo ? (
+          <div className="logo-preview">
+            {/* eslint-disable-next-line @next/next/no-img-element -- local image saved in this browser */}
+            <img src={logo} alt="Your agency logo" />
+            <button type="button" className="link-btn" onClick={removeLogo}>
+              Remove
+            </button>
+          </div>
+        ) : (
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={(e) => chooseLogo(e.target.files?.[0])} />
+        )}
+        {logoError && <p className="error">{logoError}</p>}
+      </div>
 
       <label>
         Resume (PDF or Word)
@@ -130,11 +182,39 @@ export default function SubmittalBuilder() {
   );
 }
 
-function SubmittalView({ s, agency }: { s: Submittal; agency: string }) {
+// Shrink a logo so it stays small enough to keep in the browser (max 600 px wide)
+function shrinkImage(f: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(reader.error);
+    reader.onload = () => {
+      const src = String(reader.result);
+      if (f.type === "image/svg+xml") return resolve(src);
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const scale = Math.min(1, 600 / img.width, 200 / img.height);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/png"));
+      };
+      img.src = src;
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+function SubmittalView({ s, agency, logo }: { s: Submittal; agency: string; logo: string }) {
   return (
     <article className="paper">
       <header className="paper-head">
         <div>
+          {logo && (
+            // eslint-disable-next-line @next/next/no-img-element -- local image saved in this browser
+            <img className="paper-logo" src={logo} alt={agency ? `${agency} logo` : "Agency logo"} />
+          )}
           <div className="paper-agency">{agency || "Candidate submittal"}</div>
           <h2>{s.candidate_name}</h2>
           <div className="paper-headline">{s.headline}</div>
