@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Submittal } from "@/lib/submittal";
 import UsageBar from "./UsageBar";
+import WritingProgress from "./WritingProgress";
 
 const STATUS_LABEL = { met: "Met", partial: "Partial", gap: "Gap" } as const;
 
@@ -18,6 +19,7 @@ export default function SubmittalBuilder() {
   const [limitHit, setLimitHit] = useState(false);
   const [usageKey, setUsageKey] = useState(0);
 
+  const [showContact, setShowContact] = useState(false);
   const [logo, setLogo] = useState("");
   const [logoError, setLogoError] = useState("");
 
@@ -30,6 +32,7 @@ export default function SubmittalBuilder() {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       if (saved) setAgency(saved);
       if (savedLogo) setLogo(savedLogo);
+      if (localStorage.getItem("submitpro-show-contact") === "1") setShowContact(true);
     } catch {}
   }, []);
 
@@ -67,9 +70,16 @@ export default function SubmittalBuilder() {
   // The PDF file name the browser suggests comes from the page title
   useEffect(() => {
     document.title = result
-      ? `Submittal - ${result.candidate_name}${agency ? ` - ${agency}` : ""}`
+      ? `Submittal - ${displayName(result, showContact)}${agency ? ` - ${agency}` : ""}`
       : "SubmitPro — New submittal";
-  }, [result, agency]);
+  }, [result, agency, showContact]);
+
+  function toggleContact(on: boolean) {
+    setShowContact(on);
+    try {
+      localStorage.setItem("submitpro-show-contact", on ? "1" : "0");
+    } catch {}
+  }
 
   function saveAgency(value: string) {
     setAgency(value);
@@ -110,12 +120,13 @@ export default function SubmittalBuilder() {
           <button className="btn" onClick={() => window.print()}>
             Download PDF
           </button>
-          <button className="btn ghost" onClick={() => navigator.clipboard.writeText(asText(result, agency))}>
+          <button className="btn ghost" onClick={() => navigator.clipboard.writeText(asText(result, agency, showContact))}>
             Copy as text
           </button>
           <button className="btn ghost" onClick={() => setResult(null)}>
             New submittal
           </button>
+          <ContactToggle on={showContact} onChange={toggleContact} />
           <span className="hint">Tip: in the print window, choose &quot;Save as PDF&quot;.</span>
         </div>
         {(result.fit_rating === "Weak fit" || result.fit_rating === "Partial fit") && (
@@ -124,7 +135,7 @@ export default function SubmittalBuilder() {
             must-haves. Consider whether to submit, and read your private notes below first. (This box is not printed.)
           </div>
         )}
-        <SubmittalView s={result} agency={agency} logo={logo} />
+        <SubmittalView s={result} agency={agency} logo={logo} showContact={showContact} />
         {result.recruiter_notes.length > 0 && (
           <div className="notes no-print">
             <h3>Private notes for you (not printed)</h3>
@@ -138,6 +149,8 @@ export default function SubmittalBuilder() {
       </div>
     );
   }
+
+  if (loading) return <WritingProgress />;
 
   return (
     <form className="builder" onSubmit={generate}>
@@ -182,6 +195,8 @@ export default function SubmittalBuilder() {
         <textarea rows={10} required value={jd} onChange={(e) => setJd(e.target.value)} />
       </label>
 
+      <ContactToggle on={showContact} onChange={toggleContact} />
+
       {error && (
         <p className="error">
           {error}{" "}
@@ -194,7 +209,7 @@ export default function SubmittalBuilder() {
       )}
 
       <button className="btn" type="submit" disabled={loading}>
-        {loading ? "Writing the submittal… (about 30 seconds)" : "Create submittal"}
+        Create submittal
       </button>
     </form>
   );
@@ -224,7 +239,30 @@ function shrinkImage(f: File): Promise<string> {
   });
 }
 
-function SubmittalView({ s, agency, logo }: { s: Submittal; agency: string; logo: string }) {
+function displayName(s: Submittal, showContact: boolean) {
+  return showContact && s.full_name ? s.full_name : s.candidate_name;
+}
+
+function contactLines(s: Submittal) {
+  const c = s.contact;
+  return [c.email, c.phone, c.location, c.linkedin].filter(Boolean);
+}
+
+function ContactToggle({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <label className="switch">
+      <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} />
+      <span className="switch-track" aria-hidden="true" />
+      <span className="switch-text">
+        Show candidate contact details
+        <small>{on ? "Full name, email, phone and LinkedIn appear on the submittal" : "Name shown as first name and last initial"}</small>
+      </span>
+    </label>
+  );
+}
+
+function SubmittalView({ s, agency, logo, showContact }: { s: Submittal; agency: string; logo: string; showContact: boolean }) {
+  const lines = showContact ? contactLines(s) : [];
   return (
     <article className="paper">
       <header className="paper-head">
@@ -234,8 +272,15 @@ function SubmittalView({ s, agency, logo }: { s: Submittal; agency: string; logo
             <img className="paper-logo" src={logo} alt={agency ? `${agency} logo` : "Agency logo"} />
           )}
           <div className="paper-agency">{agency || "Candidate submittal"}</div>
-          <h2>{s.candidate_name}</h2>
+          <h2>{displayName(s, showContact)}</h2>
           <div className="paper-headline">{s.headline}</div>
+          {lines.length > 0 && (
+            <div className="paper-contact">
+              {lines.map((l, i) => (
+                <span key={i}>{l}</span>
+              ))}
+            </div>
+          )}
         </div>
         <div className={`fit fit-${s.fit_rating.split(" ")[0].toLowerCase()}`}>
           {s.fit_rating}
@@ -324,15 +369,17 @@ function SubmittalView({ s, agency, logo }: { s: Submittal; agency: string; logo
       )}
 
       <footer className="paper-foot">
-        Submitted by {agency || "your agency"} · Contact details available on request
+        Submitted by {agency || "your agency"}
+        {showContact ? "" : " · Contact details available on request"}
       </footer>
     </article>
   );
 }
 
-function asText(s: Submittal, agency: string) {
+function asText(s: Submittal, agency: string, showContact: boolean) {
   const lines = [
-    `${s.candidate_name} — ${s.headline}`,
+    `${displayName(s, showContact)} — ${s.headline}`,
+    ...(showContact && contactLines(s).length ? [contactLines(s).join(" | ")] : []),
     `${s.fit_rating} (${s.musts_met} of ${s.musts_total} must-haves)`,
     "",
     "WHY THIS CANDIDATE",

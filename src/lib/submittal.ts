@@ -4,6 +4,9 @@ export type RequirementStatus = "met" | "partial" | "gap";
 
 export type Submittal = {
   candidate_name: string;
+  // Full name and contact details from the resume. Shown only when the recruiter turns them on.
+  full_name: string;
+  contact: { email: string; phone: string; location: string; linkedin: string };
   headline: string;
   fit_rating: "Strong fit" | "Good fit" | "Partial fit" | "Weak fit";
   musts_met: number;
@@ -119,6 +122,17 @@ export function normalizeSubmittal(raw: unknown): Submittal | null {
 
   const s: Submittal = {
     candidate_name: str(r.candidate_name) || "Candidate",
+    full_name: str(pick(r, ["full_name", "name"])),
+    contact: (() => {
+      const parsed = parseMaybe(r.contact);
+      const c = (parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {}) as Obj;
+      return {
+        email: str(pick(c, ["email", "e_mail"])),
+        phone: str(pick(c, ["phone", "mobile", "telephone"])),
+        location: str(pick(c, ["location", "city", "address"])),
+        linkedin: str(pick(c, ["linkedin", "linkedin_url", "profile"])),
+      };
+    })(),
     headline: str(r.headline),
     fit_rating,
     musts_met,
@@ -171,7 +185,8 @@ You receive a candidate's resume and a job description. Produce a client-ready s
 
 Rules:
 - Use ONLY facts stated in the resume. Never invent skills, years, employers, numbers or certifications. If something is unclear, leave it out or flag it in recruiter_notes.
-- Remove all contact details: no email, phone, street address, LinkedIn or other links. Show the candidate as first name plus last initial (for example "Priya S.").
+- Keep contact details OUT of every text field: no email, phone, street address, LinkedIn or other links anywhere except the contact object. candidate_name is first name plus last initial (for example "Priya S.").
+- Copy the candidate's full name into full_name and their email, phone, city/state and LinkedIn URL into contact, exactly as written in the resume. Use an empty string for anything not in the resume; never guess. Never include a street address.
 - Identify the job's must-have requirements (usually 4 to 8). For each, mark "met", "partial" or "gap" and give one short line of evidence from the resume. Be honest about gaps; a recruiter's credibility depends on it.
 - Mark "met" only when the resume shows every named skill or condition in that requirement. If any named item is missing or unclear (for example the requirement lists HTL and the resume never mentions it), mark "partial" and say which item is missing.
 - why_this_candidate: 2 to 4 sentences written FOR THE CLIENT in plain business English, leading with the strongest match to this role. State any important gap factually and neutrally (for example "His AEM work has been front-end; Java/OSGi back-end experience is not shown"). Never use recruiter-to-recruiter language such as "a stretch", "long shot", "don't submit" or advice on whether to submit; put that judgement in recruiter_notes instead.
@@ -188,6 +203,18 @@ export const SUBMITTAL_TOOL = {
     type: "object" as const,
     properties: {
       candidate_name: { type: "string", description: "First name and last initial only" },
+      full_name: { type: "string", description: "Full name exactly as on the resume" },
+      contact: {
+        type: "object",
+        description: "Contact details copied from the resume; empty string when not present",
+        properties: {
+          email: { type: "string" },
+          phone: { type: "string" },
+          location: { type: "string", description: "City and state only" },
+          linkedin: { type: "string" },
+        },
+        required: ["email", "phone", "location", "linkedin"],
+      },
       headline: {
         type: "string",
         description: "One line, e.g. 'Senior Java Developer · 8 years · Dallas, TX (city/state only)'",
@@ -238,6 +265,8 @@ export const SUBMITTAL_TOOL = {
     },
     required: [
       "candidate_name",
+      "full_name",
+      "contact",
       "headline",
       "fit_rating",
       "musts_met",
