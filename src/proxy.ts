@@ -3,11 +3,15 @@ import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 // Pages and APIs that need a logged-in recruiter
 const isProtected = createRouteMatcher(["/dashboard(.*)", "/api/submittal(.*)"]);
 
-export default clerkMiddleware(async (auth, req) => {
-  if (isProtected(req)) {
-    await auth.protect();
-  }
-});
+export default clerkMiddleware(
+  async (auth, req) => {
+    if (isProtected(req)) {
+      await auth.protect();
+    }
+  },
+  // Signed-out visitors go to SubmitPro's own (dark) sign-in page
+  { signInUrl: "/sign-in", signUpUrl: "/sign-up" },
+);
 
 export const config = {
   matcher: [
