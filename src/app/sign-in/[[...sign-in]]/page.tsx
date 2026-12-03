@@ -5,7 +5,7 @@ export default function SignInPage() {
   return (
     <main className="auth-page">
       <div className="auth-stack">
-        <Logo />
+        <Logo height={44} />
         <SignIn forceRedirectUrl="/dashboard" />
       </div>
     </main>

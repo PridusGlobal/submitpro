@@ -8,9 +8,7 @@ export default function LegalPage({ title, children }: { title: string; children
     <>
       <header className="nav">
         <div className="wrap nav-inner">
-          <Link href="/" aria-label="SubmitPro home">
-            <Logo />
-          </Link>
+          <Logo />
         </div>
       </header>
       <main className="wrap legal">
