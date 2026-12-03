@@ -6,6 +6,7 @@ import { useOrganization } from "@clerk/nextjs";
 import type { Submittal } from "@/lib/submittal";
 import UsageBar from "./UsageBar";
 import WritingProgress from "./WritingProgress";
+import SavedJds from "./SavedJds";
 
 const STATUS_LABEL = { met: "Met", partial: "Partial", gap: "Gap" } as const;
 
@@ -221,6 +222,7 @@ export default function SubmittalBuilder() {
         </label>
       )}
 
+      <SavedJds key={organization?.id ?? "personal"} jd={jd} onPick={setJd} />
       <label>
         Job description
         <textarea rows={10} required value={jd} onChange={(e) => setJd(e.target.value)} />

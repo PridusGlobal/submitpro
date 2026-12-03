@@ -15,7 +15,7 @@ export const PLAN_CARDS = [
     price: "$39",
     unit: "a month",
     who: "One recruiter",
-    perks: ["150 submittals a month", "Your agency name and logo", "Job-match analysis"],
+    perks: ["150 submittals a month", "Your agency name and logo", "Saved job descriptions"],
     popular: false,
   },
   {
@@ -24,7 +24,12 @@ export const PLAN_CARDS = [
     price: "$99",
     unit: "a month",
     who: "Small teams",
-    perks: ["500 submittals a month, shared", "Up to 10 recruiters, each with a login", "One agency name and logo for all"],
+    perks: [
+      "500 submittals a month, shared",
+      "Up to 10 recruiters, each with a login",
+      "One agency name and logo for all",
+      "Shared library of job descriptions",
+    ],
     popular: true,
   },
   {
