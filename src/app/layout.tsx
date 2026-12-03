@@ -30,11 +30,18 @@ const clerkAppearance = {
     borderRadius: "12px",
     fontFamily: "Figtree, system-ui, sans-serif",
   },
+  elements: {
+    socialButtonsBlockButton: {
+      border: "1px solid rgba(255, 255, 255, 0.22)",
+      backgroundColor: "rgba(255, 255, 255, 0.06)",
+    },
+    userButtonPopoverCard: { border: "1px solid rgba(255, 255, 255, 0.16)" },
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <ClerkProvider appearance={clerkAppearance}>
+    <ClerkProvider appearance={clerkAppearance} signInUrl="/sign-in" signUpUrl="/sign-up">
       <html lang="en">
         <head>
           <link rel="preconnect" href="https://fonts.googleapis.com" />
