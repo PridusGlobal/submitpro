@@ -19,15 +19,24 @@ export type Billing = {
 export const FREE_SUBMITTALS = 10;
 const ACTIVE = new Set(["active", "trialing"]);
 
+// Test-mode and live-mode Stripe records are kept apart, so switching keys never
+// mixes a sandbox customer or subscription with real ones.
+function billingKey(): "billing" | "billingLive" {
+  return process.env.STRIPE_SECRET_KEY?.startsWith("sk_live") || process.env.STRIPE_SECRET_KEY?.startsWith("rk_live")
+    ? "billingLive"
+    : "billing";
+}
+
 export async function getBilling(userId: string): Promise<Billing> {
   const client = await clerkClient();
   const user = await client.users.getUser(userId);
-  return ((user.privateMetadata as { billing?: Billing }).billing ?? {}) as Billing;
+  const meta = user.privateMetadata as Record<string, Billing | undefined>;
+  return (meta[billingKey()] ?? {}) as Billing;
 }
 
 export async function setBilling(userId: string, patch: Partial<Billing>) {
   const client = await clerkClient();
-  await client.users.updateUserMetadata(userId, { privateMetadata: { billing: patch } });
+  await client.users.updateUserMetadata(userId, { privateMetadata: { [billingKey()]: patch } });
 }
 
 export type Allowance = {
