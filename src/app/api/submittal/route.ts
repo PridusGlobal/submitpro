@@ -117,9 +117,10 @@ export async function POST(req: Request) {
       const toolUse = message.content.find((b) => b.type === "tool_use");
       const candidate = toolUse && toolUse.type === "tool_use" ? normalizeSubmittal(toolUse.input) : null;
       if (!candidate || !isComplete(candidate)) {
+        // Log only the shape of the answer, never its text: it contains candidate details
         console.error(
           `Incomplete AI response (attempt ${attempt}, stop: ${message.stop_reason})`,
-          JSON.stringify(message.content).slice(0, 3000),
+          JSON.stringify(describeShape(toolUse && toolUse.type === "tool_use" ? toolUse.input : message.content)),
         );
       }
       if (candidate) submittal = candidate;
@@ -161,4 +162,14 @@ export async function POST(req: Request) {
       { status: 502 },
     );
   }
+}
+
+// e.g. { requirements: "array(5)", skills: "string(212)", why_this_candidate: "string(640)" }
+function describeShape(v: unknown, depth = 0): unknown {
+  if (Array.isArray(v)) return depth > 1 ? `array(${v.length})` : [`array(${v.length})`, v.length ? describeShape(v[0], depth + 1) : null];
+  if (v && typeof v === "object") {
+    if (depth > 1) return "object";
+    return Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, x]) => [k, describeShape(x, depth + 1)]));
+  }
+  return typeof v === "string" ? `string(${v.length})` : typeof v;
 }
