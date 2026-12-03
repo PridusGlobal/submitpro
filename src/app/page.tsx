@@ -1,38 +1,9 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import { SiteFooter } from "@/components/LegalPage";
+import { PLAN_CARDS } from "@/lib/plans";
 
-const plans = [
-  {
-    name: "Pay as you go",
-    price: "$0.50",
-    unit: "each",
-    who: "Try it with no commitment",
-    perks: ["10 free submittals to start", "Then prepaid packs from $25", "Credits never expire"],
-  },
-  {
-    name: "Starter",
-    price: "$39",
-    unit: "a month",
-    who: "One recruiter",
-    perks: ["150 submittals a month", "Your agency branding", "Job-match analysis"],
-  },
-  {
-    name: "Team",
-    price: "$99",
-    unit: "a month",
-    who: "Small teams",
-    perks: ["500 submittals a month", "Unlimited seats", "Saved job descriptions"],
-    popular: true,
-  },
-  {
-    name: "Agency",
-    price: "$199",
-    unit: "a month",
-    who: "Growing agencies",
-    perks: ["1,500 submittals a month", "Admin controls", "Priority support"],
-  },
-];
+const plans = PLAN_CARDS;
 
 // The hero shows the product doing its one job: checking a candidate against the role
 const previewRows = [

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useOrganization } from "@clerk/nextjs";
 import type { Submittal } from "@/lib/submittal";
 import UsageBar from "./UsageBar";
 import WritingProgress from "./WritingProgress";
@@ -10,6 +11,9 @@ const STATUS_LABEL = { met: "Met", partial: "Partial", gap: "Gap" } as const;
 
 export default function SubmittalBuilder() {
   const [agency, setAgency] = useState("");
+  // In a team, the team's name and logo brand every submittal
+  const { organization } = useOrganization();
+  const brandName = organization ? organization.name : agency;
   const [file, setFile] = useState<File | null>(null);
   const [resumeText, setResumeText] = useState("");
   const [jd, setJd] = useState("");
@@ -22,6 +26,7 @@ export default function SubmittalBuilder() {
   const [showContact, setShowContact] = useState(false);
   const [logo, setLogo] = useState("");
   const [logoError, setLogoError] = useState("");
+  const brandLogo = organization ? (organization.hasImage ? organization.imageUrl : "") : logo;
 
   // Remember the agency name and logo on this browser
   useEffect(() => {
@@ -70,9 +75,9 @@ export default function SubmittalBuilder() {
   // The PDF file name the browser suggests comes from the page title
   useEffect(() => {
     document.title = result
-      ? `Submittal - ${displayName(result, showContact)}${agency ? ` - ${agency}` : ""}`
+      ? `Submittal - ${displayName(result, showContact)}${brandName ? ` - ${brandName}` : ""}`
       : "SubmitPro — New submittal";
-  }, [result, agency, showContact]);
+  }, [result, brandName, showContact]);
 
   function toggleContact(on: boolean) {
     setShowContact(on);
@@ -120,7 +125,10 @@ export default function SubmittalBuilder() {
           <button className="btn" onClick={() => window.print()}>
             Download PDF
           </button>
-          <button className="btn ghost" onClick={() => navigator.clipboard.writeText(asText(result, agency, showContact))}>
+          <button
+            className="btn ghost"
+            onClick={() => navigator.clipboard.writeText(asText(result, brandName, showContact))}
+          >
             Copy as text
           </button>
           <button className="btn ghost" onClick={() => setResult(null)}>
@@ -135,7 +143,7 @@ export default function SubmittalBuilder() {
             must-haves. Consider whether to submit, and read your private notes below first. (This box is not printed.)
           </div>
         )}
-        <SubmittalView s={result} agency={agency} logo={logo} showContact={showContact} />
+        <SubmittalView s={result} agency={brandName} logo={brandLogo} showContact={showContact} />
         {result.recruiter_notes.length > 0 && (
           <div className="notes no-print">
             <h3>Private notes for you (not printed)</h3>
@@ -158,26 +166,49 @@ export default function SubmittalBuilder() {
       <h1>New submittal</h1>
       <p className="sub-small">Upload a resume and paste the job description. It takes about 30 seconds.</p>
 
-      <label>
-        Your agency name (shown on the submittal)
-        <input value={agency} onChange={(e) => saveAgency(e.target.value)} placeholder="e.g. Pridus Global" />
-      </label>
-
-      <div className="logo-field">
-        <span className="field-label">Agency logo (optional, shown at the top of every submittal)</span>
-        {logo ? (
-          <div className="logo-preview">
-            {/* eslint-disable-next-line @next/next/no-img-element -- local image saved in this browser */}
-            <img src={logo} alt="Your agency logo" />
-            <button type="button" className="link-btn" onClick={removeLogo}>
-              Remove
-            </button>
+      {organization ? (
+        <div className="team-brand">
+          {brandLogo && (
+            // eslint-disable-next-line @next/next/no-img-element -- team logo stored by Clerk
+            <img src={brandLogo} alt={`${organization.name} logo`} />
+          )}
+          <div>
+            <div className="field-label">Shown on the submittal</div>
+            <div className="team-brand-name">{organization.name}</div>
+            <div className="sub-small">
+              Your team&apos;s name and logo. {brandLogo ? "" : "No logo yet. "}Admins can change them on the{" "}
+              <Link href="/dashboard/team">Team page</Link>.
+            </div>
           </div>
-        ) : (
-          <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={(e) => chooseLogo(e.target.files?.[0])} />
-        )}
-        {logoError && <p className="error">{logoError}</p>}
-      </div>
+        </div>
+      ) : (
+        <>
+          <label>
+            Your agency name (shown on the submittal)
+            <input value={agency} onChange={(e) => saveAgency(e.target.value)} placeholder="e.g. Pridus Global" />
+          </label>
+
+          <div className="logo-field">
+            <span className="field-label">Agency logo (optional, shown at the top of every submittal)</span>
+            {logo ? (
+              <div className="logo-preview">
+                {/* eslint-disable-next-line @next/next/no-img-element -- local image saved in this browser */}
+                <img src={logo} alt="Your agency logo" />
+                <button type="button" className="link-btn" onClick={removeLogo}>
+                  Remove
+                </button>
+              </div>
+            ) : (
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                onChange={(e) => chooseLogo(e.target.files?.[0])}
+              />
+            )}
+            {logoError && <p className="error">{logoError}</p>}
+          </div>
+        </>
+      )}
 
       <label>
         Resume (PDF or Word)
@@ -255,13 +286,27 @@ function ContactToggle({ on, onChange }: { on: boolean; onChange: (on: boolean) 
       <span className="switch-track" aria-hidden="true" />
       <span className="switch-text">
         Show candidate contact details
-        <small>{on ? "Full name, email, phone and LinkedIn appear on the submittal" : "Name shown as first name and last initial"}</small>
+        <small>
+          {on
+            ? "Full name, email, phone and LinkedIn appear on the submittal"
+            : "Name shown as first name and last initial"}
+        </small>
       </span>
     </label>
   );
 }
 
-function SubmittalView({ s, agency, logo, showContact }: { s: Submittal; agency: string; logo: string; showContact: boolean }) {
+function SubmittalView({
+  s,
+  agency,
+  logo,
+  showContact,
+}: {
+  s: Submittal;
+  agency: string;
+  logo: string;
+  showContact: boolean;
+}) {
   const lines = showContact ? contactLines(s) : [];
   return (
     <article className="paper">

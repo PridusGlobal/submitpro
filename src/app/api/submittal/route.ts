@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { auth } from "@clerk/nextjs/server";
 import { SYSTEM_PROMPT, SUBMITTAL_TOOL, isComplete, normalizeSubmittal, type Submittal } from "@/lib/submittal";
-import { allowanceOf, consumeOne, getBilling } from "@/lib/billing";
+import { allowanceOf, consumeOne, resolveHolder } from "@/lib/billing";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -10,18 +10,20 @@ const MODEL = process.env.SUBMITPRO_MODEL || "claude-sonnet-5-5";
 const MAX_FILE_BYTES = 4 * 1024 * 1024; // 4 MB
 
 export async function POST(req: Request) {
-  const { userId } = await auth();
+  const { userId, orgId } = await auth();
   if (!userId) {
     return Response.json({ error: "Please sign in first." }, { status: 401 });
   }
   // Check the agency still has submittals left before spending AI credit
-  const billing = await getBilling(userId);
-  const allowance = allowanceOf(billing);
+  // (in a team with a plan, the team's shared allowance pays)
+  const { holder, billing } = await resolveHolder(userId, orgId);
+  const allowance = allowanceOf(billing, { free: holder.kind === "user" });
   if (!allowance.source) {
+    const who = holder.kind === "org" ? "your team's" : "your";
     return Response.json(
       {
         error: allowance.plan
-          ? `You've used all ${allowance.planLimit} submittals on your ${allowance.planName} plan this month. Upgrade or buy a submittal pack to keep going.`
+          ? `You've used all ${allowance.planLimit} submittals on ${who} ${allowance.planName} plan this month. ${holder.kind === "org" ? "Ask your team admin to upgrade or buy a submittal pack." : "Upgrade or buy a submittal pack to keep going."}`
           : "You've used your 10 free submittals. Choose a plan or buy a submittal pack to keep going.",
         code: "limit_reached",
       },
@@ -133,7 +135,7 @@ export async function POST(req: Request) {
     }
     // Count it only once the submittal was actually produced
     try {
-      await consumeOne(userId, billing, allowance.source);
+      await consumeOne(holder, billing, allowance.source, userId);
     } catch (err) {
       console.error("Could not record usage", err);
     }

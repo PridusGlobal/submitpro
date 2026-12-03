@@ -1,15 +1,18 @@
-import { auth } from "@clerk/nextjs/server";
 import { stripe } from "@/lib/stripe";
-import { getBilling } from "@/lib/billing";
+import { getBillingFor, type Holder } from "@/lib/billing";
+import { currentAccount } from "@/lib/account";
 
 export const runtime = "nodejs";
 
-// Opens Stripe's Customer Portal: change plan, update card, see invoices, cancel
+// Opens Stripe's Customer Portal: change plan, update card, see invoices, cancel.
+// In a team, only admins can open the team's billing.
 export async function POST(req: Request) {
-  const { userId } = await auth();
+  const { userId, orgId, isAdmin } = await currentAccount();
   if (!userId) return Response.json({ error: "Please sign in first." }, { status: 401 });
+  if (orgId && !isAdmin) return Response.json({ error: "Only a team admin can manage the team's billing." }, { status: 403 });
 
-  const billing = await getBilling(userId);
+  const holder: Holder = orgId ? { kind: "org", id: orgId } : { kind: "user", id: userId };
+  const billing = await getBillingFor(holder);
   if (!billing.stripeCustomerId) {
     return Response.json({ error: "No billing account yet. Choose a plan first." }, { status: 400 });
   }
