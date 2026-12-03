@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { UserButton } from "@clerk/nextjs";
+import Logo from "@/components/Logo";
 import SubmittalBuilder from "./SubmittalBuilder";
 
 export default function DashboardPage() {
@@ -7,9 +8,7 @@ export default function DashboardPage() {
     <>
       <nav className="nav no-print">
         <div className="wrap nav-inner">
-          <Link href="/" className="logo">
-            Submit<span>Pro</span>
-          </Link>
+          <Logo href="/dashboard" />
           <div className="nav-links">
             <Link href="/dashboard/billing" className="nav-signin">
               Plans &amp; billing

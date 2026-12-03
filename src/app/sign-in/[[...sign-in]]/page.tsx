@@ -1,9 +1,13 @@
 import { SignIn } from "@clerk/nextjs";
+import Logo from "@/components/Logo";
 
 export default function SignInPage() {
   return (
     <main className="auth-page">
-      <SignIn forceRedirectUrl="/dashboard" />
+      <div className="auth-stack">
+        <Logo />
+        <SignIn forceRedirectUrl="/dashboard" />
+      </div>
     </main>
   );
 }
