@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
+import { SiteFooter } from "@/components/LegalPage";
 
 const plans = [
   {
@@ -64,7 +65,7 @@ export default function Home() {
             <h1>Submittals that win the interview, written in 30 seconds.</h1>
             <p className="sub">
               Upload a resume and paste the job description. SubmitPro checks the candidate against every requirement,
-              flags gaps honestly, strips contact details and puts your agency&apos;s name on it.
+              flags gaps honestly, hides or shows contact details as you choose and puts your agency&apos;s name on it.
             </p>
             <div className="cta-row">
               <Link className="btn" href="/sign-up">
@@ -143,7 +144,7 @@ export default function Home() {
             </li>
             <li className="glass">
               <h3>Send a branded submittal</h3>
-              <p>Fit summary, requirements matched, gaps flagged and contact details removed, under your logo.</p>
+              <p>Fit summary, requirements matched, gaps flagged and contact details shown only if you want them, under your logo.</p>
             </li>
           </ol>
         </div>
@@ -190,9 +191,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="site-foot">
-        <div className="wrap">© 2026 SubmitPro, a Pridus Global product</div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

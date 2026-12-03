@@ -188,6 +188,15 @@ section { padding: 76px 0; }
 
 .final { text-align: center; padding: 60px 28px; }
 .final p { color: var(--mist); max-width: 32em; margin: 0 auto 26px; }
+.site-foot a { color: var(--mist); text-decoration: underline; text-underline-offset: 3px; }
+.site-foot a:hover { color: var(--ink); }
+.legal { max-width: 720px; padding-top: 56px; padding-bottom: 72px; line-height: 1.65; }
+.legal h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 44px); margin: 0 0 6px; }
+.legal h2 { font-family: var(--display); font-size: 21px; margin: 36px 0 8px; }
+.legal p, .legal li { color: #d4d7ee; }
+.legal ul { padding-left: 20px; display: grid; gap: 8px; }
+.legal a { color: var(--cyan); }
+.legal-updated { color: var(--mist) !important; font-size: 14px; margin-bottom: 28px; }
 .site-foot { padding: 36px 0 48px; color: var(--mist); font-size: 14px; text-align: center; border-top: 1px solid var(--stroke); }
 
 /* Sign-in pages */
