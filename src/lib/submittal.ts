@@ -20,7 +20,6 @@ export type Submittal = {
 // The AI usually returns exactly the right shape, but not always. Repair anything
 // missing or mistyped so the page never crashes while showing a submittal.
 const FITS = ["Strong fit", "Good fit", "Partial fit", "Weak fit"] as const;
-const STATUSES = ["met", "partial", "gap"] as const;
 
 function str(v: unknown): string {
   if (typeof v === "string") return v.trim();
@@ -32,15 +31,58 @@ function strList(v: unknown): string[] {
   if (typeof v === "string") return v.split(/\n|;|•/).map((x) => x.trim()).filter(Boolean);
   return [];
 }
-function objList(v: unknown): Record<string, unknown>[] {
-  if (typeof v === "string") {
+// The AI sometimes sends a list as a JSON string, sometimes wrapped in ``` fences,
+// sometimes with curly quotes. Try hard to turn it back into data.
+function parseMaybe(v: unknown): unknown {
+  if (typeof v !== "string") return v;
+  let t = v.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  if (!/^[[{]/.test(t)) return v;
+  for (let i = 0; i < 2; i++) {
     try {
-      v = JSON.parse(v);
+      return JSON.parse(t);
     } catch {
-      return [];
+      t = t.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/,\s*([\]}])/g, "$1");
     }
   }
-  return Array.isArray(v) ? v.filter((x): x is Record<string, unknown> => !!x && typeof x === "object") : [];
+  return v;
+}
+
+type Obj = Record<string, unknown>;
+
+// Accepts a list of objects, a list of strings, an object map, or plain lines of text
+function objList(v: unknown): Obj[] {
+  v = parseMaybe(v);
+  if (Array.isArray(v)) {
+    return v
+      .map((x) => parseMaybe(x))
+      .map((x) => (x && typeof x === "object" && !Array.isArray(x) ? (x as Obj) : typeof x === "string" ? { text: x } : null))
+      .filter((x): x is Obj => !!x);
+  }
+  if (v && typeof v === "object") {
+    // e.g. { "Languages": ["Java"], "Cloud": ["AWS"] } or { "items": [...] }
+    const o = v as Obj;
+    const inner = o.items ?? o.list ?? o.data;
+    if (Array.isArray(inner)) return objList(inner);
+    return Object.entries(o).map(([key, value]) => ({ key, value }));
+  }
+  if (typeof v === "string") return v.split(/\n+/).map((t) => t.trim()).filter(Boolean).map((text) => ({ text }));
+  return [];
+}
+
+// First non-empty value among several possible field names
+function pick(o: Obj, keys: string[]): unknown {
+  for (const k of keys) {
+    const val = o[k];
+    if (val !== undefined && val !== null && val !== "") return val;
+  }
+  return undefined;
+}
+
+function statusOf(v: unknown): RequirementStatus {
+  const s = str(v).toLowerCase();
+  if (/^(met|yes|true|meets|matched|full|strong|✓|✅)/.test(s)) return "met";
+  if (/^(gap|no|false|missing|not met|unmet|none|❌|✗)/.test(s)) return "gap";
+  return "partial";
 }
 function int(v: unknown): number {
   const n = Math.round(Number(v));
@@ -51,14 +93,22 @@ export function normalizeSubmittal(raw: unknown): Submittal | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
 
-  const requirements = objList(r.requirements)
+  const requirements = objList(pick(r, ["requirements", "requirements_match", "must_haves", "requirement_matches"]))
     .map((x) => {
-      const s = str(x.status).toLowerCase();
-      return {
-        requirement: str(x.requirement),
-        status: ((STATUSES as readonly string[]).includes(s) ? s : "partial") as RequirementStatus,
-        evidence: str(x.evidence),
-      };
+      let requirement = str(pick(x, ["requirement", "name", "title", "item", "criterion", "must_have", "key", "text"]));
+      let status: RequirementStatus = statusOf(pick(x, ["status", "result", "match", "met", "value"]));
+      let evidence = str(pick(x, ["evidence", "notes", "note", "details", "reason", "explanation"]));
+      // Plain text such as "Met: 5+ years AEM — 8 years at Macy's"
+      if (x.text && !x.requirement) {
+        const m = /^\s*\[?(met|partial|gap)\]?\s*[:\-–]\s*(.+)$/i.exec(str(x.text));
+        if (m) {
+          status = statusOf(m[1]);
+          const [req, ...rest] = m[2].split(/\s[—–-]\s|:\s/);
+          requirement = req.trim();
+          evidence = rest.join(" ").trim() || evidence;
+        }
+      }
+      return { requirement, status, evidence };
     })
     .filter((x) => x.requirement);
 
@@ -75,15 +125,30 @@ export function normalizeSubmittal(raw: unknown): Submittal | null {
     musts_total,
     why_this_candidate: str(r.why_this_candidate),
     requirements,
-    skills: objList(r.skills)
-      .map((x) => ({ category: str(x.category) || "Skills", items: strList(x.items) }))
+    skills: objList(pick(r, ["skills", "skill_groups", "skills_by_category"]))
+      .map((x) => {
+        let category = str(pick(x, ["category", "name", "group", "key", "title"]));
+        let items = strList(parseMaybe(pick(x, ["items", "skills", "list", "values", "value"])));
+        // Plain text such as "Languages: Java, JavaScript"
+        if (!items.length && x.text) {
+          const [c, ...rest] = str(x.text).split(":");
+          if (rest.length) {
+            category = c.trim();
+            items = rest.join(":").split(/,|·|\|/).map((t) => t.trim()).filter(Boolean);
+          } else {
+            items = [str(x.text)];
+          }
+        }
+        if (items.length === 1 && /,|·/.test(items[0])) items = items[0].split(/,|·/).map((t) => t.trim()).filter(Boolean);
+        return { category: category || "Skills", items };
+      })
       .filter((x) => x.items.length),
-    experience: objList(r.experience)
+    experience: objList(pick(r, ["experience", "relevant_experience", "work_experience", "roles"]))
       .map((x) => ({
-        title: str(x.title),
-        company: str(x.company),
-        dates: str(x.dates),
-        highlights: strList(x.highlights),
+        title: str(pick(x, ["title", "role", "position", "job_title", "text"])),
+        company: str(pick(x, ["company", "employer", "organization", "client"])),
+        dates: str(pick(x, ["dates", "duration", "period", "years", "date_range"])),
+        highlights: strList(parseMaybe(pick(x, ["highlights", "bullets", "achievements", "responsibilities", "details"]))),
       }))
       .filter((x) => x.title || x.company),
     education: strList(r.education),
@@ -93,6 +158,11 @@ export function normalizeSubmittal(raw: unknown): Submittal | null {
   // A submittal with no summary and no requirements is not usable
   if (!s.why_this_candidate && s.requirements.length === 0) return null;
   return s;
+}
+
+// The client must never receive a submittal with its main sections missing
+export function isComplete(s: Submittal): boolean {
+  return !!s.why_this_candidate && s.requirements.length > 0 && s.skills.length > 0 && s.experience.length > 0;
 }
 
 export const SYSTEM_PROMPT = `You are an expert US staffing recruiter writing a candidate submittal that a hiring manager will read.

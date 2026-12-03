@@ -1,10 +1,10 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { auth } from "@clerk/nextjs/server";
-import { SYSTEM_PROMPT, SUBMITTAL_TOOL, normalizeSubmittal } from "@/lib/submittal";
+import { SYSTEM_PROMPT, SUBMITTAL_TOOL, isComplete, normalizeSubmittal, type Submittal } from "@/lib/submittal";
 import { allowanceOf, consumeOne, getBilling } from "@/lib/billing";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 const MODEL = process.env.SUBMITPRO_MODEL || "claude-sonnet-5-5";
 const MAX_FILE_BYTES = 4 * 1024 * 1024; // 4 MB
@@ -83,34 +83,51 @@ export async function POST(req: Request) {
 
   const client = new Anthropic();
   try {
-    const message = await client.messages.create({
-      model: MODEL,
-      max_tokens: 4000,
-      system: SYSTEM_PROMPT,
-      tools: [SUBMITTAL_TOOL],
-      // This model does not accept a forced tool choice; the prompt requires the tool instead
-      tool_choice: { type: "auto" },
-      messages: [
-        {
-          role: "user",
-          content: [
-            ...resumeBlocks,
-            { type: "text", text: `JOB DESCRIPTION:\n${jd}` },
-            {
-              type: "text",
-              text: "Build the submittal for this candidate and job. Respond only by calling the build_submittal tool.",
-            },
-          ],
-        },
-      ],
-    });
+    const ask = () =>
+      client.messages.create({
+        model: MODEL,
+        max_tokens: 6000,
+        system: SYSTEM_PROMPT,
+        tools: [SUBMITTAL_TOOL],
+        // This model does not accept a forced tool choice; the prompt requires the tool instead
+        tool_choice: { type: "auto" },
+        messages: [
+          {
+            role: "user",
+            content: [
+              ...resumeBlocks,
+              { type: "text", text: `JOB DESCRIPTION:\n${jd}` },
+              {
+                type: "text",
+                text:
+                  "Build the submittal for this candidate and job. Respond only by calling the build_submittal tool. " +
+                  "Send requirements, skills and experience as real JSON arrays of objects, never as text strings.",
+              },
+            ],
+          },
+        ],
+      });
 
-    const toolUse = message.content.find((b) => b.type === "tool_use");
-    const submittal = toolUse && toolUse.type === "tool_use" ? normalizeSubmittal(toolUse.input) : null;
-    if (!submittal) {
-      console.error("Unusable AI response", JSON.stringify(message.content).slice(0, 2000));
+    // Up to two attempts: a submittal with empty main sections is never sent to the recruiter
+    let submittal: Submittal | null = null;
+    for (let attempt = 1; attempt <= 2 && !(submittal && isComplete(submittal)); attempt++) {
+      const message = await ask();
+      const toolUse = message.content.find((b) => b.type === "tool_use");
+      const candidate = toolUse && toolUse.type === "tool_use" ? normalizeSubmittal(toolUse.input) : null;
+      if (!candidate || !isComplete(candidate)) {
+        console.error(
+          `Incomplete AI response (attempt ${attempt}, stop: ${message.stop_reason})`,
+          JSON.stringify(message.content).slice(0, 3000),
+        );
+      }
+      if (candidate) submittal = candidate;
+    }
+    if (!submittal || !isComplete(submittal)) {
       return Response.json(
-        { error: "The AI returned an incomplete submittal. Please click Create submittal again." },
+        {
+          error:
+            "The AI couldn't finish every section of this submittal. Please click Create submittal again. This attempt was not counted.",
+        },
         { status: 502 },
       );
     }
