@@ -1,6 +1,7 @@
 import { stripe } from "@/lib/stripe";
 import { getBillingFor, type Holder } from "@/lib/billing";
 import { currentAccount } from "@/lib/account";
+import { rateLimited } from "@/lib/ratelimit";
 
 export const runtime = "nodejs";
 
@@ -9,6 +10,8 @@ export const runtime = "nodejs";
 export async function POST(req: Request) {
   const { userId, orgId, isAdmin } = await currentAccount();
   if (!userId) return Response.json({ error: "Please sign in first." }, { status: 401 });
+  const slow = await rateLimited([[`billing:${userId}`, 10, 60]]);
+  if (slow) return slow;
   if (orgId && !isAdmin) return Response.json({ error: "Only a team admin can manage the team's billing." }, { status: 403 });
 
   const holder: Holder = orgId ? { kind: "org", id: orgId } : { kind: "user", id: userId };
@@ -24,7 +27,6 @@ export async function POST(req: Request) {
     return Response.json({ url: session.url });
   } catch (err) {
     console.error("Portal failed", err);
-    const message = err instanceof Error ? err.message : "unknown error";
-    return Response.json({ error: `Could not open billing: ${message.slice(0, 200)}` }, { status: 500 });
+    return Response.json({ error: "Could not open billing. Please try again in a minute." }, { status: 500 });
   }
 }

@@ -10,12 +10,12 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
-    "@clerk/nextjs": "^7.10.11",
+    "@clerk/nextjs": "7.10.13",
     "mammoth": "^1.13.0",
-    "next": "16.4.6",
+    "next": "16.5.0",
     "postgres": "^3.4.10",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "stripe": "^23.2.0"
   },
   "devDependencies": {
@@ -23,7 +23,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.6",
+    "eslint-config-next": "16.5.0",
     "typescript": "^5"
   }
 }

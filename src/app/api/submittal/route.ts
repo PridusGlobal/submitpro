@@ -2,18 +2,27 @@ import Anthropic from "@anthropic-ai/sdk";
 import { auth } from "@clerk/nextjs/server";
 import { SYSTEM_PROMPT, SUBMITTAL_TOOL, isComplete, normalizeSubmittal, type Submittal } from "@/lib/submittal";
 import { allowanceOf, consumeOne, resolveHolder } from "@/lib/billing";
+import { rateLimited } from "@/lib/ratelimit";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
 
 const MODEL = process.env.SUBMITPRO_MODEL || "claude-sonnet-5-5";
-const MAX_FILE_BYTES = 4 * 1024 * 1024; // 4 MB
+const MAX_FILE_BYTES = 4 * 1024 * 1024;
+const MAX_TEXT = 30_000; // characters // 4 MB
 
 export async function POST(req: Request) {
   const { userId, orgId } = await auth();
   if (!userId) {
     return Response.json({ error: "Please sign in first." }, { status: 401 });
   }
+  // Each submittal costs AI credit: cap how fast one login can create them
+  const slow = await rateLimited([
+    [`submittal:min:${userId}`, 6, 60],
+    [`submittal:hour:${userId}`, 120, 3600],
+  ]);
+  if (slow) return slow;
+
   // Check the agency still has submittals left before spending AI credit
   // (in a team with a plan, the team's shared allowance pays)
   const { holder, billing } = await resolveHolder(userId, orgId);
@@ -46,6 +55,12 @@ export async function POST(req: Request) {
   if (jd.length < 50) {
     return Response.json({ error: "Please paste the full job description." }, { status: 400 });
   }
+  if (jd.length > MAX_TEXT) {
+    return Response.json({ error: "That job description is too long. Please trim it to the key details." }, { status: 400 });
+  }
+  if (pastedResume.length > MAX_TEXT * 2) {
+    return Response.json({ error: "That resume text is too long. Please upload the file instead." }, { status: 400 });
+  }
 
   // Build the resume part of the message: a PDF goes to Claude as a document,
   // a Word file or plain text goes as text.
@@ -56,6 +71,15 @@ export async function POST(req: Request) {
     }
     const name = file.name.toLowerCase();
     const bytes = Buffer.from(await file.arrayBuffer());
+    // Check the file really is what its name says (first bytes), not just the extension
+    const isPdf = bytes.subarray(0, 5).toString("latin1") === "%PDF-";
+    const isZip = bytes[0] === 0x50 && bytes[1] === 0x4b; // .docx files are zip archives
+    if (name.endsWith(".pdf") && !isPdf) {
+      return Response.json({ error: "That file doesn't look like a real PDF. Please try another file." }, { status: 400 });
+    }
+    if (name.endsWith(".docx") && !isZip) {
+      return Response.json({ error: "That file doesn't look like a real Word file. Please try another file." }, { status: 400 });
+    }
     if (name.endsWith(".pdf")) {
       resumeBlocks.push({
         type: "document",
@@ -68,9 +92,13 @@ export async function POST(req: Request) {
       if (!value.trim()) {
         return Response.json({ error: "Could not read text from that Word file." }, { status: 400 });
       }
-      resumeBlocks.push({ type: "text", text: `CANDIDATE RESUME:\n${value}` });
+      resumeBlocks.push({ type: "text", text: `CANDIDATE RESUME:\n${value.slice(0, MAX_TEXT * 2)}` });
     } else if (name.endsWith(".txt")) {
-      resumeBlocks.push({ type: "text", text: `CANDIDATE RESUME:\n${bytes.toString("utf8")}` });
+      const text = bytes.toString("utf8");
+      if (text.includes("\u0000")) {
+        return Response.json({ error: "That doesn't look like a plain text file." }, { status: 400 });
+      }
+      resumeBlocks.push({ type: "text", text: `CANDIDATE RESUME:\n${text.slice(0, MAX_TEXT * 2)}` });
     } else {
       return Response.json(
         { error: "Please upload a PDF or Word (.docx) file, or paste the resume text." },

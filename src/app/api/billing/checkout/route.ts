@@ -2,6 +2,7 @@ import { currentUser } from "@clerk/nextjs/server";
 import { AUTOMATIC_TAX, CATALOG, stripe, type CatalogItem } from "@/lib/stripe";
 import { getBillingFor, hasActivePlan, setBillingFor, type Holder } from "@/lib/billing";
 import { currentAccount, holderMetadata, teamName } from "@/lib/account";
+import { rateLimited } from "@/lib/ratelimit";
 
 export const runtime = "nodejs";
 
@@ -11,6 +12,8 @@ export const runtime = "nodejs";
 export async function POST(req: Request) {
   const { userId, orgId, isAdmin } = await currentAccount();
   if (!userId) return Response.json({ error: "Please sign in first." }, { status: 401 });
+  const slow = await rateLimited([[`billing:${userId}`, 10, 60]]);
+  if (slow) return slow;
 
   const { item } = (await req.json().catch(() => ({}))) as { item?: string };
   if (!item || !(item in CATALOG)) return Response.json({ error: "Unknown plan." }, { status: 400 });
@@ -82,7 +85,6 @@ export async function POST(req: Request) {
     return Response.json({ url: session.url });
   } catch (err) {
     console.error("Checkout failed", err);
-    const message = err instanceof Error ? err.message : "unknown error";
-    return Response.json({ error: `Could not start checkout: ${message.slice(0, 200)}` }, { status: 500 });
+    return Response.json({ error: "Could not start checkout. Please try again in a minute." }, { status: 500 });
   }
 }

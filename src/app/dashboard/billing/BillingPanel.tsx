@@ -66,6 +66,9 @@ export default function BillingPanel() {
       });
       const data = await res.json();
       if (!res.ok || !data.url) throw new Error(data.error || "Something went wrong.");
+      // Only ever send people to Stripe's own checkout and billing pages
+      const host = new URL(data.url).hostname;
+      if (!/(^|\.)stripe\.com$/.test(host)) throw new Error("Unexpected payment page. Please contact support.");
       window.location.href = data.url;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");

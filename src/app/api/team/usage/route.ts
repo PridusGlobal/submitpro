@@ -1,6 +1,7 @@
 import { clerkClient } from "@clerk/nextjs/server";
 import { SEATS, allowanceOf, getBillingFor, memberUsageOf } from "@/lib/billing";
 import { currentAccount } from "@/lib/account";
+import { rateLimited } from "@/lib/ratelimit";
 
 export const runtime = "nodejs";
 
@@ -8,6 +9,8 @@ export const runtime = "nodejs";
 export async function GET() {
   const { userId, orgId, isAdmin } = await currentAccount();
   if (!userId) return Response.json({ error: "Please sign in first." }, { status: 401 });
+  const slow = await rateLimited([[`team:${userId}`, 60, 60]]);
+  if (slow) return slow;
   if (!orgId) return Response.json({ error: "You're not working in a team." }, { status: 400 });
   if (!isAdmin) return Response.json({ error: "Only team admins can see usage by recruiter." }, { status: 403 });
 

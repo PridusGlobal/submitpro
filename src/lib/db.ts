@@ -38,6 +38,13 @@ export async function ensureSchema() {
         )`;
       await q`create index if not exists saved_jds_owner on app.saved_jds (owner_kind, owner_id, updated_at desc)`;
       await q`alter table app.saved_jds enable row level security`;
+      await q`
+        create table if not exists app.rate_limits (
+          key text primary key,
+          window_start timestamptz not null default now(),
+          count integer not null default 0
+        )`;
+      await q`alter table app.rate_limits enable row level security`;
     })().catch((err) => {
       ready = null; // try again on the next request
       throw err;

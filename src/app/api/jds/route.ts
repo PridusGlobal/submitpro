@@ -1,5 +1,6 @@
 import { currentAccount } from "@/lib/account";
 import { db, ensureSchema } from "@/lib/db";
+import { rateLimited } from "@/lib/ratelimit";
 
 export const runtime = "nodejs";
 
@@ -26,6 +27,8 @@ function fail(err: unknown) {
 export async function GET(req: Request) {
   const o = await owner();
   if (!o) return Response.json({ error: "Please sign in first." }, { status: 401 });
+  const slow = await rateLimited([[`jds:read:${o.userId}`, 120, 60]]);
+  if (slow) return slow;
   try {
     await ensureSchema();
     const sql = db();
@@ -52,6 +55,8 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const o = await owner();
   if (!o) return Response.json({ error: "Please sign in first." }, { status: 401 });
+  const slow = await rateLimited([[`jds:write:${o.userId}`, 30, 60]]);
+  if (slow) return slow;
   const input = (await req.json().catch(() => ({}))) as { title?: string; client?: string; body?: string };
   const title = (input.title ?? "").trim().slice(0, 120);
   const client = (input.client ?? "").trim().slice(0, 120);
@@ -81,6 +86,8 @@ export async function POST(req: Request) {
 export async function DELETE(req: Request) {
   const o = await owner();
   if (!o) return Response.json({ error: "Please sign in first." }, { status: 401 });
+  const slow = await rateLimited([[`jds:write:${o.userId}`, 30, 60]]);
+  if (slow) return slow;
   const id = new URL(req.url).searchParams.get("id");
   if (!id || !UUID.test(id)) return Response.json({ error: "Missing id." }, { status: 400 });
   try {
