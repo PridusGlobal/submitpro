@@ -10,14 +10,23 @@ export const metadata: Metadata = {
 
 // Sign-in boxes match the dark glass look
 const clerkAppearance = {
+  // Current Clerk variable names (colorText, colorInputBackground etc. were retired)
   variables: {
     colorPrimary: "#8B5CF6",
+    colorPrimaryForeground: "#FFFFFF",
     colorBackground: "#14163A",
-    colorText: "#F2F3FF",
-    colorTextSecondary: "#A3A8CC",
-    colorInputBackground: "#1B1E48",
-    colorInputText: "#F2F3FF",
+    colorForeground: "#F2F3FF",
+    colorMutedForeground: "#A3A8CC",
+    colorMuted: "#1B1E48",
+    colorInput: "#1B1E48",
+    colorInputForeground: "#F2F3FF",
+    colorNeutral: "#FFFFFF",
+    colorBorder: "rgba(255, 255, 255, 0.16)",
+    colorRing: "#22D3EE",
     colorDanger: "#FB7185",
+    colorSuccess: "#34D399",
+    colorShadow: "#000000",
+    colorModalBackdrop: "rgba(8, 10, 31, 0.7)",
     borderRadius: "12px",
     fontFamily: "Figtree, system-ui, sans-serif",
   },
