@@ -28,6 +28,7 @@ Resumes and job descriptions are sent to the AI provider (Anthropic) to write th
 
 ## Contact
 Email: support@submitpro.io
+LinkedIn: https://www.linkedin.com/company/submitpro
 
 ## Key pages
 - Home, features, pricing and FAQ: https://www.submitpro.io

@@ -3,7 +3,7 @@ import Logo from "@/components/Logo";
 import { SiteFooter } from "@/components/LegalPage";
 import { PLAN_CARDS } from "@/lib/plans";
 import { FAQ } from "@/lib/faq";
-import { SITE_NAME, SITE_TAGLINE, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
+import { SAME_AS, SITE_NAME, SITE_TAGLINE, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
 
 const plans = PLAN_CARDS;
 
@@ -21,6 +21,7 @@ const structuredData = {
       email: SUPPORT_EMAIL,
       description: `${SITE_NAME} is an ${SITE_TAGLINE}.`,
       parentOrganization: { "@type": "Organization", name: "Pridus Global LLC" },
+      sameAs: SAME_AS,
     },
     {
       "@type": "SoftwareApplication",
