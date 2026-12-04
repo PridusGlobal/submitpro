@@ -73,7 +73,7 @@ export default function Privacy() {
 
       <h2>Contact</h2>
       <p>
-        Questions about privacy: <a href="mailto:nithin@pridusglobal.com">nithin@pridusglobal.com</a>
+        Questions about privacy: <a href="mailto:nithin@submitpro.io">nithin@submitpro.io</a>
       </p>
     </LegalPage>
   );
