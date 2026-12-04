@@ -23,6 +23,8 @@ export const metadata: Metadata = {
     description,
     locale: "en_US",
   },
+  // Proves to Bing Webmaster Tools that we own the site
+  verification: { other: { "msvalidate.01": "002534476B95361236CC45BA39A6EA73" } },
   twitter: {
     card: "summary_large_image",
     title: "SubmitPro: client-ready candidate submittals in 30 seconds",
