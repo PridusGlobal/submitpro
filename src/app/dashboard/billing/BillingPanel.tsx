@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@vercel/analytics";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PLAN_CARDS } from "@/lib/plans";
@@ -39,6 +40,7 @@ export default function BillingPanel() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the return URL
     if (status === "success") setNotice("Payment received, thank you! Your account updates within a few seconds.");
     else if (status === "cancelled") setNotice("Checkout was cancelled. You have not been charged.");
+    if (status === "success") track("Purchase Completed");
 
     const load = () =>
       fetch("/api/billing/status")
@@ -69,6 +71,7 @@ export default function BillingPanel() {
       // Only ever send people to Stripe's own checkout and billing pages
       const host = new URL(data.url).hostname;
       if (!/(^|\.)stripe\.com$/.test(host)) throw new Error("Unexpected payment page. Please contact support.");
+      if (path.includes("checkout")) track("Checkout Started", { item: item ?? "" });
       window.location.href = data.url;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");

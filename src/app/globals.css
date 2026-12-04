@@ -446,3 +446,8 @@ section { padding: 76px 0; }
 
 /* Keep anything the page scrolls to (Team settings tabs, #faq) clear of the sticky header */
 html { scroll-padding-top: 88px; }
+
+/* 404 page */
+.not-found { min-height: 60vh; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding-block: 80px; }
+.not-found h1 { font-family: var(--display); font-size: clamp(2rem, 5vw, 3.2rem); }
+.not-found p { color: var(--mist); max-width: 52ch; }

@@ -24,13 +24,15 @@ Recruiters and owners of US staffing agencies who send candidate submittals to c
 Sales tax is added where it applies.
 
 ## Privacy
-Resumes and job descriptions are sent to the AI provider (Anthropic) to write the submittal. SubmitPro does not keep resumes, job descriptions or finished submittals in a database.
+Resumes and job descriptions are sent to the AI provider (Anthropic) to write the submittal. SubmitPro does not keep resumes or finished submittals. Job descriptions are stored only when a user chooses to save them for reuse.
 
 ## Contact
 Email: support@submitpro.io
-LinkedIn: https://www.linkedin.com/company/submitpro
 
 ## Key pages
-- Home, features, pricing and FAQ: https://www.submitpro.io
-- Privacy policy: https://www.submitpro.io/privacy
-- Terms of service: https://www.submitpro.io/terms
+- [SubmitPro home](https://www.submitpro.io/): what it does, how it works, pricing and FAQ
+- [Privacy policy](https://www.submitpro.io/privacy): how resumes and job descriptions are handled
+- [Terms of service](https://www.submitpro.io/terms): plans, payment and cancellation
+
+## Optional
+- [LinkedIn page](https://www.linkedin.com/company/submitpro): company updates

@@ -22,21 +22,32 @@ export default function Privacy() {
           stored by Stripe; we never see or store full card numbers.
         </li>
         <li>
-          <strong>Documents you submit:</strong> the resumes and job descriptions you upload to create a submittal.
+          <strong>Documents you submit:</strong> the resumes and job descriptions you upload to create a submittal, and
+          any job descriptions you choose to save for reuse.
+        </li>
+        <li>
+          <strong>Team details:</strong> if you use a team account, the team name, logo, members and how many
+          submittals each member has created.
         </li>
         <li>
           <strong>Basic technical data:</strong> server logs such as IP address, browser type and error messages, kept
           to run and secure the service.
+        </li>
+        <li>
+          <strong>Website usage:</strong> anonymous visit statistics (pages viewed, referring site, country, device type)
+          from Vercel Web Analytics. It does not use cookies and does not identify you personally.
         </li>
       </ul>
 
       <h2>How resumes and job descriptions are handled</h2>
       <p>
         When you create a submittal, the resume and job description are sent to our AI provider, Anthropic, to write
-        the submittal, and the result is returned to your browser. We do not keep a copy of resumes, job descriptions
-        or finished submittals in a database. If an AI request fails, part of the AI&apos;s response may appear in our
-        error logs, which are deleted automatically after a short period. Your agency name and logo are saved only in
-        your own browser.
+        the submittal, and the result is returned to your browser. We do not keep a copy of resumes or finished
+        submittals. Job descriptions are stored only if you click to save them, in our database (hosted by Supabase),
+        and you can delete them at any time. If an AI request fails, part of the AI&apos;s response may appear in our
+        error logs, which are deleted automatically after a short period. On a personal account, your agency name and
+        logo are saved only in your own browser; on a team account, the team name and logo are stored with Clerk so
+        every member sees them.
       </p>
       <p>
         You are responsible for having the right to share a candidate&apos;s resume with us, and for deciding whether to
@@ -54,9 +65,16 @@ export default function Privacy() {
 
       <h2>Who we share it with</h2>
       <p>
-        Only the service providers needed to run SubmitPro: Clerk (sign-in), Stripe (payments), Anthropic (AI
-        processing) and Vercel (hosting). Each handles data under its own privacy terms. We may also disclose
-        information if the law requires it.
+        Only the service providers needed to run SubmitPro: Clerk (sign-in and teams), Stripe and its Link service
+        (payments), Anthropic (AI processing), Vercel (hosting and website statistics), Supabase (database for saved
+        job descriptions) and Google Workspace (email). Each handles data under its own privacy terms. We may also
+        disclose information if the law requires it.
+      </p>
+
+      <h2>Payments through Link</h2>
+      <p>
+        Purchases are sold through Link, a Stripe service that acts as the reseller and merchant of record. Link
+        handles your payment details, sales tax and payment support, and its own privacy policy applies to that data.
       </p>
 
       <h2>Google sign-in</h2>
@@ -69,6 +87,14 @@ export default function Privacy() {
       <p>
         We keep account and billing records while your account is open and as long as needed for tax and accounting.
         To delete your account or ask for a copy of your data, email us and we will respond within 30 days.
+      </p>
+
+      <h2>Your rights, including California residents</h2>
+      <p>
+        You can ask to see, correct or delete the personal information we hold about you, or for a copy of it, by
+        emailing us. We will not treat you differently for making a request. We do not sell or share personal
+        information for cross-context behavioral advertising, as those terms are defined in the California Consumer
+        Privacy Act.
       </p>
 
       <h2>Contact</h2>

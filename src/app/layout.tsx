@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -79,6 +80,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <body>
           <div className="aurora" aria-hidden="true" />
           {children}
+          {/* Cookie-free visit statistics (Vercel Web Analytics) */}
+          <Analytics />
         </body>
       </html>
     </ClerkProvider>

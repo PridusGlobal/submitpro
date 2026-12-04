@@ -86,6 +86,7 @@ export default function Home() {
         </div>
       </nav>
 
+      <main>
       <header className="hero">
         <div className="wrap hero-grid">
           <div className="hero-copy">
@@ -231,6 +232,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      </main>
 
       <SiteFooter />
     </>

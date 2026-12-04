@@ -44,7 +44,7 @@ export default function Terms() {
           of the paid month. Unused monthly submittals do not roll over.
         </li>
         <li>Submittal packs are one-time purchases and do not expire while your account is open.</li>
-        <li>Prices are in US dollars. Sales tax is added where it applies. Payments are processed by Stripe.</li>
+        <li>Prices are in US dollars. Sales tax is added where it applies. Purchases are sold through Link, a Stripe service that acts as reseller and handles payment, tax and payment support.</li>
         <li>Fees already paid are not refundable, except where the law requires a refund.</li>
       </ul>
 

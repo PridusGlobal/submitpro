@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useOrganization } from "@clerk/nextjs";
+import { useOrganization, useUser } from "@clerk/nextjs";
+import { track } from "@vercel/analytics";
 import type { Submittal } from "@/lib/submittal";
 import UsageBar from "./UsageBar";
 import WritingProgress from "./WritingProgress";
@@ -14,6 +15,21 @@ export default function SubmittalBuilder() {
   const [agency, setAgency] = useState("");
   // In a team, the team's name and logo brand every submittal
   const { organization } = useOrganization();
+  const { user } = useUser();
+
+  // Count a sign-up once, the first time a brand-new account reaches the dashboard
+  useEffect(() => {
+    if (!user?.createdAt) return;
+    const isNew = Date.now() - new Date(user.createdAt).getTime() < 15 * 60 * 1000;
+    if (!isNew) return;
+    try {
+      if (localStorage.getItem("sp_signup_tracked")) return;
+      localStorage.setItem("sp_signup_tracked", "1");
+    } catch {
+      // Storage blocked: still count it once for this page view
+    }
+    track("Sign Up");
+  }, [user?.createdAt]);
   const brandName = organization ? organization.name : agency;
   const [file, setFile] = useState<File | null>(null);
   const [resumeText, setResumeText] = useState("");
@@ -111,6 +127,7 @@ export default function SubmittalBuilder() {
       if (!res.ok) throw new Error(data.error || "Something went wrong.");
       setResult(data.submittal);
       setUsageKey((k) => k + 1);
+      track("Submittal Created", { team: Boolean(organization) });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {

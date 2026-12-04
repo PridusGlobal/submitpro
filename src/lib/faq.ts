@@ -31,7 +31,7 @@ export const FAQ = [
   },
   {
     q: "Do you store candidate resumes?",
-    a: "No. The resume and job description are sent to our AI provider, Anthropic, to write the submittal, and the result goes back to your browser. Resumes, job descriptions and finished submittals are not kept in a database.",
+    a: "No. The resume and job description are sent to our AI provider, Anthropic, to write the submittal, and the result goes back to your browser. Resumes and finished submittals are not kept. Job descriptions are stored only if you choose to save them for reuse, and you can delete them any time.",
   },
   {
     q: "How much does SubmitPro cost?",
