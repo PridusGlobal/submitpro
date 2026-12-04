@@ -8,6 +8,19 @@ const nextConfig: NextConfig = {
   // Never publish source maps of the browser code
   productionBrowserSourceMaps: false,
 
+  // The old Vercel address can't sign anyone in (Clerk only works on submitpro.io),
+  // so send visitors to the real site. APIs stay put: Stripe's webhook still calls this address.
+  async redirects() {
+    return [
+      {
+        source: "/:path((?!api/).*)",
+        has: [{ type: "host", value: "submitpro-nine.vercel.app" }],
+        destination: "https://www.submitpro.io/:path",
+        permanent: true,
+      },
+    ];
+  },
+
   // Browser safety rules sent with every page
   async headers() {
     return [
