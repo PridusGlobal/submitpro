@@ -1,0 +1,35 @@
+# SubmitPro
+
+> SubmitPro (submitpro.io) is an AI candidate submittal builder for US staffing and recruiting agencies. A recruiter uploads a candidate's resume and pastes the job description, and SubmitPro writes a client-ready, branded candidate submittal in about 30 seconds. Made by Pridus Global LLC. Not related to submitpro.ai or other products with a similar name.
+
+## What it does
+- Reads a resume (PDF, Word .docx or plain text) and a job description
+- Checks the candidate against each must-have requirement and marks it met or a gap
+- Writes a fit summary, key skills and relevant experience
+- Uses only facts stated in the resume; requirements the resume doesn't cover are flagged as gaps, not filled in
+- Shows or hides the candidate's contact details, per submittal
+- Puts the agency's own name and logo on the submittal
+- Exports as PDF or plain text to send by email or paste into an ATS (no direct ATS integration yet)
+- Team accounts: separate recruiter logins, a shared monthly allowance and a shared library of saved job descriptions
+
+## Who it is for
+Recruiters and owners of US staffing agencies who send candidate submittals to clients.
+
+## Pricing (USD)
+- Free: 10 submittals to start, no card needed
+- Pay as you go: $0.50 per submittal, prepaid packs from $25, credits never expire
+- Starter: $39 a month, 1 recruiter, 150 submittals a month
+- Team: $99 a month, up to 10 recruiters, 500 submittals a month shared
+- Agency: $199 a month, up to 20 recruiters, 1,500 submittals a month shared, admin view of usage by recruiter, priority support
+Sales tax is added where it applies.
+
+## Privacy
+Resumes and job descriptions are sent to the AI provider (Anthropic) to write the submittal. SubmitPro does not keep resumes, job descriptions or finished submittals in a database.
+
+## Contact
+Email: support@submitpro.io
+
+## Key pages
+- Home, features, pricing and FAQ: https://submitpro.io
+- Privacy policy: https://submitpro.io/privacy
+- Terms of service: https://submitpro.io/terms

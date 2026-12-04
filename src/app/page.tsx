@@ -2,8 +2,58 @@ import Link from "next/link";
 import Logo from "@/components/Logo";
 import { SiteFooter } from "@/components/LegalPage";
 import { PLAN_CARDS } from "@/lib/plans";
+import { FAQ } from "@/lib/faq";
+import { SITE_NAME, SITE_TAGLINE, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
 
 const plans = PLAN_CARDS;
+
+// Machine-readable facts for search engines and AI assistants. Everything here is also visible on the page.
+const priceOf = (p: string) => p.replace("$", "");
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#org`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: `${SITE_URL}/logo.png`,
+      email: SUPPORT_EMAIL,
+      description: `${SITE_NAME} is an ${SITE_TAGLINE}.`,
+      parentOrganization: { "@type": "Organization", name: "Pridus Global LLC" },
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${SITE_URL}/#app`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      applicationCategory: "BusinessApplication",
+      applicationSubCategory: "Recruiting software",
+      operatingSystem: "Web browser",
+      description:
+        "Turns a candidate's resume and a job description into a client-ready, branded candidate submittal for staffing agencies, checking every requirement and flagging gaps.",
+      audience: { "@type": "BusinessAudience", audienceType: "US staffing and recruiting agencies" },
+      publisher: { "@id": `${SITE_URL}/#org` },
+      offers: plans.map((p) => ({
+        "@type": "Offer",
+        name: p.name,
+        price: priceOf(p.price),
+        priceCurrency: "USD",
+        description: p.perks.join(". "),
+        url: `${SITE_URL}/#pricing`,
+      })),
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${SITE_URL}/#faq`,
+      mainEntity: FAQ.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+  ],
+};
 
 // The hero shows the product doing its one job: checking a candidate against the role
 const previewRows = [
@@ -16,6 +66,11 @@ const previewRows = [
 export default function Home() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        // JSON-LD must be raw JSON; "<" is escaped so the text can never close the script tag
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+      />
       <nav className="nav">
         <div className="wrap nav-inner">
           <Logo />
@@ -144,6 +199,20 @@ export default function Home() {
                   Start free
                 </Link>
               </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="faq">
+        <div className="wrap">
+          <h2>Questions recruiters ask</h2>
+          <div className="faq">
+            {FAQ.map((f) => (
+              <details key={f.q} className="faq-item glass">
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
             ))}
           </div>
         </div>

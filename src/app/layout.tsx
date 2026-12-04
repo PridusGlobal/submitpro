@@ -1,11 +1,33 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+
+const description =
+  "SubmitPro is an AI candidate submittal builder for US staffing agencies. Upload a resume, paste the job description and get a client-ready, branded submittal in 30 seconds, with every requirement checked and gaps flagged.";
 
 export const metadata: Metadata = {
-  title: "SubmitPro — Client-ready candidate submittals in 30 seconds",
-  description:
-    "SubmitPro turns a resume and a job description into a polished, branded candidate submittal in 30 seconds. Built for staffing agencies.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "SubmitPro: AI candidate submittals for staffing agencies",
+    template: "%s | SubmitPro",
+  },
+  description,
+  applicationName: SITE_NAME,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: "SubmitPro: client-ready candidate submittals in 30 seconds",
+    description,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SubmitPro: client-ready candidate submittals in 30 seconds",
+    description,
+  },
 };
 
 // Sign-in boxes match the dark glass look
