@@ -108,7 +108,7 @@ export default function Home() {
           <figure className="preview glass" aria-label="Example of a SubmitPro submittal">
             <div className="preview-head">
               <div>
-                <div className="preview-name">Priya S.</div>
+                <div className="preview-name">Emily R.</div>
                 <div className="preview-role">Senior AEM Developer, New York</div>
               </div>
               <div className="preview-fit">

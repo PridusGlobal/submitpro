@@ -185,7 +185,7 @@ You receive a candidate's resume and a job description. Produce a client-ready s
 
 Rules:
 - Use ONLY facts stated in the resume. Never invent skills, years, employers, numbers or certifications. If something is unclear, leave it out or flag it in recruiter_notes.
-- Keep contact details OUT of every text field: no email, phone, street address, LinkedIn or other links anywhere except the contact object. candidate_name is first name plus last initial (for example "Priya S.").
+- Keep contact details OUT of every text field: no email, phone, street address, LinkedIn or other links anywhere except the contact object. candidate_name is first name plus last initial (for example "Emily R.").
 - Copy the candidate's full name into full_name and their email, phone, city/state and LinkedIn URL into contact, exactly as written in the resume. Use an empty string for anything not in the resume; never guess. Never include a street address.
 - Identify the job's must-have requirements (usually 4 to 8). For each, mark "met", "partial" or "gap" and give one short line of evidence from the resume. Be honest about gaps; a recruiter's credibility depends on it.
 - Mark "met" only when the resume shows every named skill or condition in that requirement. If any named item is missing or unclear (for example the requirement lists HTL and the resume never mentions it), mark "partial" and say which item is missing.
