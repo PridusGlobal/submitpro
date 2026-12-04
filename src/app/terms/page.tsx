@@ -69,7 +69,7 @@ export default function Terms() {
 
       <h2>Contact</h2>
       <p>
-        <a href="mailto:nithin@submitpro.io">nithin@submitpro.io</a>
+        <a href="mailto:support@submitpro.io">support@submitpro.io</a>
       </p>
     </LegalPage>
   );
