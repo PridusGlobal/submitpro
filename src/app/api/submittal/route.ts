@@ -3,6 +3,7 @@ import { auth } from "@clerk/nextjs/server";
 import { SYSTEM_PROMPT, SUBMITTAL_TOOL, isComplete, normalizeSubmittal, type Submittal } from "@/lib/submittal";
 import { allowanceOf, consumeOne, resolveHolder } from "@/lib/billing";
 import { rateLimited } from "@/lib/ratelimit";
+import { logSubmittal } from "@/lib/events";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -167,6 +168,11 @@ export async function POST(req: Request) {
       await consumeOne(holder, billing, allowance.source, userId);
     } catch (err) {
       console.error("Could not record usage", err);
+    }
+    try {
+      await logSubmittal({ userId, orgId: orgId ?? null, holderKind: holder.kind, source: allowance.source ?? "unknown" });
+    } catch (err) {
+      console.error("Could not log submittal for the admin page", err);
     }
     return Response.json({ submittal });
   } catch (err) {

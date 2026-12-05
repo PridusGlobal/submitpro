@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
 
-export const LEGAL_UPDATED = "December 4, 2026";
+export const LEGAL_UPDATED = "December 5, 2026";
 
 export default function LegalPage({ title, children }: { title: string; children: React.ReactNode }) {
   return (

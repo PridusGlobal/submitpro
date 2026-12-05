@@ -451,3 +451,37 @@ html { scroll-padding-top: 88px; }
 .not-found { min-height: 60vh; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding-block: 80px; }
 .not-found h1 { font-family: var(--display); font-size: clamp(2rem, 5vw, 3.2rem); }
 .not-found p { color: var(--mist); max-width: 52ch; }
+
+/* ---------- Admin (owner-only) ---------- */
+.admin { display: grid; gap: 20px; padding-bottom: 60px; }
+.admin-head h1 { font-family: var(--display); font-size: 2rem; margin: 0 0 4px; }
+.admin h2 { font-family: var(--display); font-size: 1.15rem; margin: 0 0 10px; }
+.admin-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.admin-kpi, .admin-card {
+  background: var(--glass); border: 1px solid var(--stroke); border-radius: var(--radius-md); padding: 16px 18px;
+}
+.admin-kpi { display: grid; gap: 2px; }
+.admin-kpi-label { color: var(--mist); font-size: 0.85rem; }
+.admin-kpi-value { font-family: var(--display); font-size: 1.9rem; font-weight: 700; }
+.admin-kpi-sub { color: var(--mist); font-size: 0.8rem; }
+.admin-legend { display: flex; align-items: center; gap: 8px; color: var(--mist); font-size: 0.85rem; margin-bottom: 8px; }
+.admin-legend .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.dot-a, .bar-a { background: var(--cyan); }
+.dot-b, .bar-b { background: var(--violet); }
+.admin-legend .dot-b { margin-left: 10px; }
+.admin-bars { display: grid; grid-template-columns: repeat(14, 1fr); gap: 6px; height: 160px; align-items: end; }
+.admin-day { display: grid; grid-template-rows: 1fr auto; height: 100%; gap: 4px; }
+.admin-pair { display: flex; align-items: flex-end; gap: 2px; height: 100%; }
+.admin-pair .bar {
+  flex: 1; min-height: 2px; border-radius: 4px 4px 0 0; font-size: 0.7rem; color: var(--night);
+  text-align: center; font-weight: 700; line-height: 1.4;
+}
+.admin-daylabel { text-align: center; color: var(--mist); font-size: 0.75rem; }
+.admin-table-wrap { overflow-x: auto; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.admin-table th { text-align: left; color: var(--mist); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--stroke); white-space: nowrap; }
+.admin-table td { padding: 8px 10px; border-bottom: 1px solid var(--stroke); white-space: nowrap; }
+.admin-table a { color: var(--ink); }
+.admin-two { gap: 20px; }
+.admin-links { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--mist); }
+.admin-links a { color: var(--ink); font-weight: 600; }

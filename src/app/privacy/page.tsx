@@ -18,8 +18,8 @@ export default function Privacy() {
           profile name and picture. Sign-in is handled by our authentication provider, Clerk.
         </li>
         <li>
-          <strong>Billing details:</strong> your plan, usage counts and payment history. Card details are collected and
-          stored by Stripe; we never see or store full card numbers.
+          <strong>Billing details:</strong> your plan, usage counts, the date and time of each submittal you create
+          (not its content) and payment history. Card details are collected and stored by Stripe; we never see or store full card numbers.
         </li>
         <li>
           <strong>Documents you submit:</strong> the resumes and job descriptions you upload to create a submittal, and

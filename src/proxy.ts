@@ -3,7 +3,7 @@ import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
 // Pages and APIs that need a logged-in recruiter.
 // Every API needs a login except Stripe's webhook (Stripe signs those requests instead).
-const isProtected = createRouteMatcher(["/dashboard(.*)", "/api/(.*)"]);
+const isProtected = createRouteMatcher(["/dashboard(.*)", "/admin(.*)", "/api/(.*)"]);
 const isPublicApi = createRouteMatcher(["/api/stripe/webhook"]);
 const isApi = createRouteMatcher(["/api/(.*)"]);
 

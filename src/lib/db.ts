@@ -45,6 +45,19 @@ export async function ensureSchema() {
           count integer not null default 0
         )`;
       await q`alter table app.rate_limits enable row level security`;
+      // One row per finished submittal: who, which account paid, when. Never any resume or JD content.
+      await q`
+        create table if not exists app.submittal_events (
+          id bigserial primary key,
+          user_id text not null,
+          org_id text,
+          holder_kind text not null,
+          source text not null,
+          live boolean not null default true,
+          created_at timestamptz not null default now()
+        )`;
+      await q`create index if not exists submittal_events_time on app.submittal_events (created_at desc)`;
+      await q`alter table app.submittal_events enable row level security`;
     })().catch((err) => {
       ready = null; // try again on the next request
       throw err;

@@ -3,7 +3,7 @@ import { OrganizationSwitcher, UserButton } from "@clerk/nextjs";
 import Logo from "@/components/Logo";
 
 // Header for signed-in pages: logo, team switcher, page links, account menu
-export default function AppNav({ current }: { current: "new" | "team" | "billing" }) {
+export default function AppNav({ current }: { current?: "new" | "team" | "billing" }) {
   const links = [
     { id: "new", href: "/dashboard", label: "New submittal" },
     { id: "team", href: "/dashboard/team", label: "Team" },

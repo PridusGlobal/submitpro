@@ -31,7 +31,7 @@ const ACTIVE = new Set(["active", "trialing"]);
 
 // Test-mode and live-mode Stripe records are kept apart, so switching keys never
 // mixes a sandbox customer or subscription with real ones.
-function billingKey(): "billing" | "billingLive" {
+export function billingKey(): "billing" | "billingLive" {
   return process.env.STRIPE_SECRET_KEY?.startsWith("sk_live") || process.env.STRIPE_SECRET_KEY?.startsWith("rk_live")
     ? "billingLive"
     : "billing";
