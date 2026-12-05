@@ -2,7 +2,12 @@ import { currentUser } from "@clerk/nextjs/server";
 
 // Who may open /admin: these verified email addresses, plus any listed in ADMIN_EMAILS
 // (comma-separated) in Vercel's settings.
-const OWNER_EMAILS = ["nithin@submitpro.io", "nithin@pridusglobal.com", "nithinmag@gmail.com"];
+const OWNER_EMAILS = [
+  "nithin@submitpro.io",
+  "nithin@pridusglobal.com",
+  "nithinmag@gmail.com",
+  "nithininvest@gmail.com",
+];
 
 function adminEmails() {
   const extra = (process.env.ADMIN_EMAILS ?? "")
