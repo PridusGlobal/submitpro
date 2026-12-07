@@ -37,6 +37,7 @@ export default function SubmittalBuilder() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<Submittal | null>(null);
+  const [madeWith, setMadeWith] = useState(false);
   const [limitHit, setLimitHit] = useState(false);
   const [usageKey, setUsageKey] = useState(0);
 
@@ -126,6 +127,7 @@ export default function SubmittalBuilder() {
       if (data.code === "limit_reached") setLimitHit(true);
       if (!res.ok) throw new Error(data.error || "Something went wrong.");
       setResult(data.submittal);
+      setMadeWith(Boolean(data.madeWith));
       setUsageKey((k) => k + 1);
       track("Submittal Created", { team: Boolean(organization) });
     } catch (err) {
@@ -145,7 +147,7 @@ export default function SubmittalBuilder() {
           </button>
           <button
             className="btn ghost"
-            onClick={() => navigator.clipboard.writeText(asText(result, brandName, showContact))}
+            onClick={() => navigator.clipboard.writeText(asText(result, brandName, showContact, madeWith))}
           >
             Copy as text
           </button>
@@ -155,13 +157,19 @@ export default function SubmittalBuilder() {
           <ContactToggle on={showContact} onChange={toggleContact} />
           <span className="hint">Tip: in the print window, choose &quot;Save as PDF&quot;.</span>
         </div>
+        {madeWith && (
+          <p className="made-note no-print">
+            Free submittals show a small &quot;Made using submitpro.io&quot; line at the bottom.{" "}
+            <Link href="/dashboard/billing">Any plan or submittal pack removes it.</Link>
+          </p>
+        )}
         {(result.fit_rating === "Weak fit" || result.fit_rating === "Partial fit") && (
           <div className={`fit-warning no-print ${result.fit_rating === "Weak fit" ? "weak" : ""}`}>
             <strong>{result.fit_rating}:</strong> this candidate meets {result.musts_met} of {result.musts_total}{" "}
             must-haves. Consider whether to submit, and read your private notes below first. (This box is not printed.)
           </div>
         )}
-        <SubmittalView s={result} agency={brandName} logo={brandLogo} showContact={showContact} />
+        <SubmittalView s={result} agency={brandName} logo={brandLogo} showContact={showContact} madeWith={madeWith} />
         {result.recruiter_notes.length > 0 && (
           <div className="notes no-print">
             <h3>Private notes for you (not printed)</h3>
@@ -320,11 +328,13 @@ function SubmittalView({
   agency,
   logo,
   showContact,
+  madeWith = false,
 }: {
   s: Submittal;
   agency: string;
   logo: string;
   showContact: boolean;
+  madeWith?: boolean;
 }) {
   const lines = showContact ? contactLines(s) : [];
   return (
@@ -433,14 +443,23 @@ function SubmittalView({
       )}
 
       <footer className="paper-foot">
-        Submitted by {agency || "your agency"}
-        {showContact ? "" : " · Contact details available on request"}
+        <span>
+          Submitted by {agency || "your agency"}
+          {showContact ? "" : " · Contact details available on request"}
+        </span>
+        {madeWith && (
+          <a className="paper-made" href={MADE_WITH_URL} target="_blank" rel="noreferrer">
+            Made using submitpro.io
+          </a>
+        )}
       </footer>
     </article>
   );
 }
 
-function asText(s: Submittal, agency: string, showContact: boolean) {
+const MADE_WITH_URL = "https://www.submitpro.io/?utm_source=submittal&utm_medium=badge";
+
+function asText(s: Submittal, agency: string, showContact: boolean, madeWith = false) {
   const lines = [
     `${displayName(s, showContact)} — ${s.headline}`,
     ...(showContact && contactLines(s).length ? [contactLines(s).join(" | ")] : []),
@@ -461,5 +480,6 @@ function asText(s: Submittal, agency: string, showContact: boolean) {
   if (s.education.length) lines.push("", "EDUCATION", ...s.education.map((e) => `- ${e}`));
   if (s.certifications.length) lines.push("", "CERTIFICATIONS", ...s.certifications.map((c) => `- ${c}`));
   lines.push("", `Submitted by ${agency || "our agency"}`);
+  if (madeWith) lines.push("Made using submitpro.io");
   return lines.join("\n");
 }

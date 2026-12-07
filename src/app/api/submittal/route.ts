@@ -174,7 +174,8 @@ export async function POST(req: Request) {
     } catch (err) {
       console.error("Could not log submittal for the admin page", err);
     }
-    return Response.json({ submittal });
+    // Free-allowance submittals carry a small "Made using submitpro.io" line; paid ones don't
+    return Response.json({ submittal, madeWith: allowance.source === "free" });
   } catch (err) {
     console.error("Submittal generation failed", err);
     if (err instanceof Anthropic.APIError) {
