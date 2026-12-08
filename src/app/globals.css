@@ -280,12 +280,13 @@ section { padding: 76px 0; }
   border-radius: 6px; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
   font-family: var(--body);
 }
-.paper-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-bottom: 2px solid var(--paper-ink); padding-bottom: 16px; margin-bottom: 8px; }
+.paper-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; border-bottom: 2px solid var(--paper-ink); padding-bottom: 16px; margin-bottom: 8px; }
 .paper-logo { display: block; max-height: 48px; max-width: 220px; object-fit: contain; margin-bottom: 10px; }
 .paper-agency { font-size: 13px; letter-spacing: 0.06em; color: #5b3fd6; font-weight: 700; }
 .paper h2 { text-align: left; font-size: 28px; margin: 4px 0 2px; color: var(--paper-ink); }
 .paper-headline { color: var(--paper-muted); }
-.fit { align-self: flex-start; padding: 10px 16px; border-radius: var(--radius-sm); font-weight: 700; text-align: right; }
+.paper-head > div:first-child { flex: 1 1 260px; min-width: 0; }
+.fit { flex: 0 0 auto; align-self: flex-start; padding: 10px 16px; border-radius: var(--radius-sm); font-weight: 700; text-align: right; }
 .fit small { display: block; font-weight: 500; font-size: 13px; }
 .fit-strong, .fit-good { background: #ecfdf5; color: #047857; }
 .fit-partial { background: #fffbeb; color: #b45309; }
