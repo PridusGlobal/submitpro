@@ -228,7 +228,9 @@ export default function Home() {
             <Link className="btn" href="/sign-up">
               Start free
             </Link>
-            <p className="fine">Questions? Email support@submitpro.io</p>
+            <p className="fine">
+              Questions? Email <a href="mailto:support@submitpro.io">support@submitpro.io</a>
+            </p>
           </div>
         </div>
       </section>

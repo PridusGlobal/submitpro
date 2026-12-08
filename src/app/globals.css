@@ -190,6 +190,8 @@ section { padding: 76px 0; }
 
 .final { text-align: center; padding: 60px 28px; }
 .final p { color: var(--mist); max-width: 32em; margin: 0 auto 26px; }
+.final .fine { margin: 32px auto 0; }
+.final .fine a { color: var(--ink); }
 .site-foot a { color: var(--mist); text-decoration: underline; text-underline-offset: 3px; }
 .site-foot a:hover { color: var(--ink); }
 .legal { max-width: 720px; padding-top: 56px; padding-bottom: 72px; line-height: 1.65; }
