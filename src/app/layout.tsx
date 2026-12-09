@@ -33,34 +33,27 @@ export const metadata: Metadata = {
   },
 };
 
-// Sign-in boxes match the dark glass look
+// Sign-in boxes match the light paper look
 const clerkAppearance = {
   // Current Clerk variable names (colorText, colorInputBackground etc. were retired)
   variables: {
-    colorPrimary: "#8B5CF6",
+    colorPrimary: "#5B3FD6",
     colorPrimaryForeground: "#FFFFFF",
-    colorBackground: "#14163A",
-    colorForeground: "#F2F3FF",
-    colorMutedForeground: "#A3A8CC",
-    colorMuted: "#1B1E48",
-    colorInput: "#1B1E48",
-    colorInputForeground: "#F2F3FF",
-    colorNeutral: "#FFFFFF",
-    colorBorder: "rgba(255, 255, 255, 0.16)",
-    colorRing: "#22D3EE",
-    colorDanger: "#FB7185",
-    colorSuccess: "#34D399",
-    colorShadow: "#000000",
-    colorModalBackdrop: "rgba(8, 10, 31, 0.7)",
-    borderRadius: "12px",
+    colorBackground: "#FFFFFF",
+    colorForeground: "#14163A",
+    colorMutedForeground: "#4A4E6E",
+    colorMuted: "#F4F5F9",
+    colorInput: "#FFFFFF",
+    colorInputForeground: "#14163A",
+    colorNeutral: "#14163A",
+    colorBorder: "#DCDFEA",
+    colorRing: "#5B3FD6",
+    colorDanger: "#B42318",
+    colorSuccess: "#11683C",
+    colorShadow: "#14163A",
+    colorModalBackdrop: "rgba(20, 22, 58, 0.4)",
+    borderRadius: "8px",
     fontFamily: "Figtree, system-ui, sans-serif",
-  },
-  elements: {
-    socialButtonsBlockButton: {
-      border: "1px solid rgba(255, 255, 255, 0.22)",
-      backgroundColor: "rgba(255, 255, 255, 0.06)",
-    },
-    userButtonPopoverCard: { border: "1px solid rgba(255, 255, 255, 0.16)" },
   },
 };
 

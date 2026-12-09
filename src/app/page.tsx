@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import { SiteFooter } from "@/components/LegalPage";
+import ScrollReveal from "@/components/ScrollReveal";
 import { PLAN_CARDS } from "@/lib/plans";
 import { FAQ } from "@/lib/faq";
 import { SAME_AS, SITE_NAME, SITE_TAGLINE, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
@@ -133,25 +134,55 @@ export default function Home() {
         </div>
       </header>
 
-      <section>
+      <section className="band">
         <div className="wrap">
-          <h2>Formatting doesn&apos;t win interviews. Fit does.</h2>
-          <p className="lead">
-            Every submittal means rewriting a resume, drafting a summary and scrubbing contact details. SubmitPro does
-            all of that and shows the client why the candidate fits.
+          <h2 className="h2-left">Formatting doesn&apos;t win interviews. Fit does.</h2>
+          <p className="lead-left">
+            Every submittal means rewriting a resume, drafting a summary and scrubbing contact details. Here&apos;s the
+            same candidate, before and after.
           </p>
-          <div className="stats">
-            <div className="stat">
-              <b>15–20 min</b>
-              <span>spent on each submittal by hand</span>
+          <div className="ba">
+            <div className="ba-card" data-reveal>
+              <div className="ba-top">
+                <strong>By hand</strong>
+                <span>15–20 minutes</span>
+              </div>
+              <div className="ba-lines" aria-hidden="true">
+                <i className="h" style={{ width: "58%" }} />
+                <i style={{ width: "94%" }} />
+                <i style={{ width: "86%" }} />
+                <i className="hl" style={{ width: "72%" }} />
+                <i style={{ width: "90%" }} />
+                <i className="h gap-top" style={{ width: "44%" }} />
+                <i style={{ width: "96%" }} />
+                <i className="hl" style={{ width: "80%" }} />
+                <i style={{ width: "66%" }} />
+              </div>
+              <p className="ba-foot">
+                A 4-page resume, the job description in another tab and a client template to copy into. Contact details
+                to remove by hand.
+              </p>
             </div>
-            <div className="stat">
-              <b>5+ hrs</b>
-              <span>lost per recruiter, every week</span>
-            </div>
-            <div className="stat">
-              <b>30 sec</b>
-              <span>with SubmitPro</span>
+            <div className="ba-card after" data-reveal style={{ ["--d" as string]: "0.15s" }}>
+              <div className="ba-top">
+                <strong>With SubmitPro</strong>
+                <span>About 30 seconds</span>
+              </div>
+              <ul className="ba-list">
+                <li>
+                  <span><strong>Why this candidate:</strong> a short fit summary in plain English</span>
+                </li>
+                <li>
+                  <span><strong>Requirements match:</strong> every must-have marked Met, Partial or Gap</span>
+                </li>
+                <li>
+                  <span><strong>Key skills and experience</strong>, only what the resume actually says</span>
+                </li>
+                <li>
+                  <span><strong>Your agency&apos;s name and logo</strong>, contact details hidden with one switch</span>
+                </li>
+              </ul>
+              <p className="ba-foot">Download as PDF or copy as text, ready for the client email or your ATS.</p>
             </div>
           </div>
         </div>
@@ -159,34 +190,53 @@ export default function Home() {
 
       <section id="how">
         <div className="wrap">
-          <h2>How it works</h2>
-          <p className="lead">Three steps in any browser. Nothing to install.</p>
-          <ol className="steps">
-            <li className="glass">
+          <h2 className="h2-left" style={{ marginBottom: 44 }}>How it works</h2>
+          <ol className="steps-line" data-reveal>
+            <li>
+              <b>1</b>
               <h3>Upload the resume</h3>
               <p>PDF or Word, in any layout.</p>
             </li>
-            <li className="glass">
+            <li>
+              <b>2</b>
               <h3>Paste the job description</h3>
               <p>SubmitPro picks out the must-haves and checks the candidate against each one.</p>
             </li>
-            <li className="glass">
+            <li>
+              <b>3</b>
               <h3>Send a branded submittal</h3>
-              <p>Fit summary, requirements matched, gaps flagged and contact details shown only if you want them, under your logo.</p>
+              <p>Fit summary, requirements matched and gaps flagged, under your logo.</p>
             </li>
           </ol>
         </div>
       </section>
 
+      <section className="founder">
+        <div className="wrap">
+          <figure data-reveal>
+            <blockquote>
+              &ldquo;I&apos;ve spent 15 years recruiting for US clients. The submittal was always the part I dreaded:
+              important, repetitive and never quite consistent. I built SubmitPro to do that part properly, and to flag
+              gaps instead of hiding them.&rdquo;
+            </blockquote>
+            <figcaption>
+              <strong>Nithin Maganahalli</strong>, founder. Recruiting across the US, UK, India and Dubai.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
       <section id="pricing">
         <div className="wrap">
-          <h2>Simple pricing</h2>
-          <p className="lead">Start free and upgrade when your team is hooked. Sales tax is added where it applies.</p>
-          <div className="grid four">
+          <h2 className="h2-left">Pricing</h2>
+          <p className="lead-left">Every account starts with 10 free submittals and no card. Sales tax is added where it applies.</p>
+          <div className="price-panel">
             {plans.map((p) => (
-              <div key={p.name} className={`price-card glass${p.popular ? " pop" : ""}`}>
-                {p.popular && <span className="badge">Most popular</span>}
-                <h3>{p.name}</h3>
+              <div key={p.name} className={`price-col${p.popular ? " pop" : ""}`}>
+                <div className="price-col-head">
+                  <h3>{p.name}</h3>
+                  {p.popular && <span className="tag">Most popular</span>}
+                </div>
                 <div className="amt">
                   {p.price}
                   <small>{p.unit}</small>
@@ -206,12 +256,12 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="faq">
-        <div className="wrap">
-          <h2>Questions recruiters ask</h2>
+      <section id="faq" className="band">
+        <div className="wrap faq-wrap">
+          <h2 className="h2-left">Questions recruiters ask</h2>
           <div className="faq">
             {FAQ.map((f) => (
-              <details key={f.q} className="faq-item glass">
+              <details key={f.q} className="faq-item">
                 <summary>{f.q}</summary>
                 <p>{f.a}</p>
               </details>
@@ -222,7 +272,7 @@ export default function Home() {
 
       <section>
         <div className="wrap">
-          <div className="final glass">
+          <div className="final">
             <h2>Try it on your next submittal</h2>
             <p>10 free submittals and no card. If it doesn&apos;t save you time, you&apos;ve lost nothing.</p>
             <Link className="btn" href="/sign-up">
@@ -238,6 +288,7 @@ export default function Home() {
       </main>
 
       <SiteFooter />
+      <ScrollReveal />
     </>
   );
 }
