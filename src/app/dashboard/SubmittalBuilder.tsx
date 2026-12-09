@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SAMPLE_JD, SAMPLE_RESUME } from "@/lib/sample";
 import Link from "next/link";
 import { useOrganization, useUser } from "@clerk/nextjs";
 import { track } from "@vercel/analytics";
@@ -235,6 +236,22 @@ export default function SubmittalBuilder() {
           </div>
         </>
       )}
+
+      <div className="sample-try">
+        <span>New here? See a full submittal with a made-up candidate. It&apos;s free and doesn&apos;t use up your submittals.</span>
+        <button
+          type="button"
+          className="btn ghost small"
+          onClick={() => {
+            setFile(null);
+            setResumeText(SAMPLE_RESUME);
+            setJd(SAMPLE_JD);
+            setError("");
+          }}
+        >
+          Fill in a sample
+        </button>
+      </div>
 
       <label>
         Resume (PDF or Word)

@@ -4,6 +4,7 @@ import { SYSTEM_PROMPT, SUBMITTAL_TOOL, isComplete, normalizeSubmittal, type Sub
 import { allowanceOf, consumeOne, resolveHolder } from "@/lib/billing";
 import { rateLimited } from "@/lib/ratelimit";
 import { logSubmittal } from "@/lib/events";
+import { isSample } from "@/lib/sample";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -24,11 +25,18 @@ export async function POST(req: Request) {
   ]);
   if (slow) return slow;
 
+  const form = await req.formData();
+  const jd = String(form.get("jd") || "").trim();
+  const pastedResume = String(form.get("resumeText") || "").trim();
+  const file = form.get("resume");
+  // The built-in sample candidate is free, so new users can try SubmitPro without using an allowance
+  const sample = !(file instanceof File && file.size > 0) && isSample(pastedResume, jd);
+
   // Check the agency still has submittals left before spending AI credit
   // (in a team with a plan, the team's shared allowance pays)
   const { holder, billing } = await resolveHolder(userId, orgId);
   const allowance = allowanceOf(billing, { free: holder.kind === "user" });
-  if (!allowance.source) {
+  if (!allowance.source && !sample) {
     const who = holder.kind === "org" ? "your team's" : "your";
     return Response.json(
       {
@@ -48,10 +56,6 @@ export async function POST(req: Request) {
     );
   }
 
-  const form = await req.formData();
-  const jd = String(form.get("jd") || "").trim();
-  const pastedResume = String(form.get("resumeText") || "").trim();
-  const file = form.get("resume");
 
   if (jd.length < 50) {
     return Response.json({ error: "Please paste the full job description." }, { status: 400 });
@@ -163,19 +167,21 @@ export async function POST(req: Request) {
         { status: 502 },
       );
     }
-    // Count it only once the submittal was actually produced
-    try {
-      await consumeOne(holder, billing, allowance.source, userId);
-    } catch (err) {
-      console.error("Could not record usage", err);
+    // Count it only once the submittal was actually produced (the sample is never counted)
+    if (!sample && allowance.source) {
+      try {
+        await consumeOne(holder, billing, allowance.source, userId);
+      } catch (err) {
+        console.error("Could not record usage", err);
+      }
     }
     try {
-      await logSubmittal({ userId, orgId: orgId ?? null, holderKind: holder.kind, source: allowance.source ?? "unknown" });
+      await logSubmittal({ userId, orgId: orgId ?? null, holderKind: holder.kind, source: sample ? "sample" : (allowance.source ?? "unknown") });
     } catch (err) {
       console.error("Could not log submittal for the admin page", err);
     }
     // Free-allowance submittals carry a small "Made using submitpro.io" line; paid ones don't
-    return Response.json({ submittal, madeWith: allowance.source === "free" });
+    return Response.json({ submittal, madeWith: sample || allowance.source === "free", sample });
   } catch (err) {
     console.error("Submittal generation failed", err);
     if (err instanceof Anthropic.APIError) {

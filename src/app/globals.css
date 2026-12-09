@@ -551,3 +551,7 @@ html { scroll-padding-top: 88px; }
   .motion-ready .steps-line.is-in li:nth-child(3) { transition-delay: 0.7s; }
 }
 @media (prefers-reduced-motion: reduce) { .preview-fit { animation: none; } }
+
+/* "Fill in a sample" prompt on the New submittal form */
+.sample-try { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border: 1px dashed var(--stroke-bright); border-radius: var(--radius-sm); font-size: 14px; color: var(--mist); }
+.sample-try span { flex: 1 1 260px; }
