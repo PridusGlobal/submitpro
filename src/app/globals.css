@@ -555,3 +555,14 @@ html { scroll-padding-top: 88px; }
 /* "Fill in a sample" prompt on the New submittal form */
 .sample-try { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border: 1px dashed var(--stroke-bright); border-radius: var(--radius-sm); font-size: 14px; color: var(--mist); }
 .sample-try span { flex: 1 1 260px; }
+
+/* ---------- Monthly / Yearly switch and yearly prices ---------- */
+.bill-toggle { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--stroke-bright); border-radius: 10px; background: #fff; margin: 0 0 24px; }
+.bill-toggle button { border: 0; background: none; font: inherit; font-weight: 700; font-size: 15px; color: var(--mist); padding: 10px 16px; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.bill-toggle button.on { background: var(--ink); color: #fff; }
+.bill-toggle button:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+.save-pill { font-size: 12px; font-weight: 800; background: #e9f7ef; color: var(--met); border-radius: 999px; padding: 3px 9px; }
+.bill-toggle button.on .save-pill { background: #3ddc84; color: #0b3d22; }
+.amt .was { font-size: 0.5em; font-weight: 600; color: var(--mist); margin-right: 8px; text-decoration-thickness: 2px; vertical-align: middle; }
+.bill-note { display: block; font-size: 13.5px; color: var(--mist); margin: 2px 0 10px; }
+.bill-note .saved { color: var(--met); }

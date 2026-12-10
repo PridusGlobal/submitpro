@@ -40,8 +40,10 @@ export default function Terms() {
       <ul>
         <li>New accounts include a number of free submittals, as shown on the pricing page.</li>
         <li>
-          Paid plans renew monthly until cancelled. You can cancel any time from Billing; you keep access until the end
-          of the paid month. Unused monthly submittals do not roll over.
+          Paid plans are billed monthly or yearly, as you choose, and renew for the same period until cancelled. Yearly
+          plans are paid in advance for 12 months. You can cancel any time from Billing; you keep access until the end
+          of the period you have paid for. Every plan&apos;s submittal allowance resets monthly, yearly plans included,
+          and unused monthly submittals do not roll over.
         </li>
         <li>Submittal packs are one-time purchases and do not expire while your account is open.</li>
         <li>Prices are in US dollars. Sales tax is added where it applies. Purchases are sold through Link, a Stripe service that acts as reseller and handles payment, tax and payment support.</li>

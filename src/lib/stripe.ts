@@ -22,10 +22,19 @@ export const CATALOG = {
 
 export type CatalogItem = keyof typeof CATALOG;
 export type PlanId = "starter" | "team" | "agency";
+export type Interval = "month" | "year";
+
+// Yearly versions of the plans: 12 months for the price of 10, paid up front.
+// The submittal allowance still resets every month.
+export const YEARLY_LOOKUP: Record<PlanId, string> = {
+  starter: "submitpro_starter_yearly",
+  team: "submitpro_team_yearly",
+  agency: "submitpro_agency_yearly",
+};
 
 export function planFromLookupKey(key: string | null | undefined): PlanId | null {
   for (const id of ["starter", "team", "agency"] as const) {
-    if (CATALOG[id].lookupKey === key) return id;
+    if (CATALOG[id].lookupKey === key || YEARLY_LOOKUP[id] === key) return id;
   }
   return null;
 }

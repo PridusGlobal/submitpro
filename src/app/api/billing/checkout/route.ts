@@ -1,5 +1,5 @@
 import { currentUser } from "@clerk/nextjs/server";
-import { AUTOMATIC_TAX, CATALOG, stripe, type CatalogItem } from "@/lib/stripe";
+import { AUTOMATIC_TAX, CATALOG, YEARLY_LOOKUP, stripe, type CatalogItem, type PlanId } from "@/lib/stripe";
 import { getBillingFor, hasActivePlan, setBillingFor, type Holder } from "@/lib/billing";
 import { currentAccount, holderMetadata, teamName } from "@/lib/account";
 import { rateLimited } from "@/lib/ratelimit";
@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   const slow = await rateLimited([[`billing:${userId}`, 10, 60]]);
   if (slow) return slow;
 
-  const { item } = (await req.json().catch(() => ({}))) as { item?: string };
+  const { item, yearly } = (await req.json().catch(() => ({}))) as { item?: string; yearly?: boolean };
   if (!item || !(item in CATALOG)) return Response.json({ error: "Unknown plan." }, { status: 400 });
   const entry = CATALOG[item as CatalogItem];
   const isTeamPlan = item === "team" || item === "agency";
@@ -60,7 +60,9 @@ export async function POST(req: Request) {
       await setBillingFor(holder, { stripeCustomerId: customerId });
     }
 
-    const prices = await s.prices.list({ lookup_keys: [entry.lookupKey], active: true, limit: 1 });
+    // Plans can be paid monthly or yearly (12 months for the price of 10)
+    const lookupKey = entry.kind === "plan" && yearly === true ? YEARLY_LOOKUP[item as PlanId] : entry.lookupKey;
+    const prices = await s.prices.list({ lookup_keys: [lookupKey], active: true, limit: 1 });
     const price = prices.data[0];
     if (!price) return Response.json({ error: "That plan is not set up in Stripe yet." }, { status: 500 });
 
@@ -76,7 +78,7 @@ export async function POST(req: Request) {
       billing_address_collection: "required",
       tax_id_collection: { enabled: true },
       allow_promotion_codes: true,
-      metadata: { ...meta, item, bought_by: userId },
+      metadata: { ...meta, item, billing: entry.kind === "plan" ? (yearly ? "yearly" : "monthly") : "one-time", bought_by: userId },
       ...(entry.kind === "plan"
         ? { subscription_data: { metadata: { ...meta, plan: item, bought_by: userId } } }
         : { payment_intent_data: { metadata: { ...meta, item } }, invoice_creation: { enabled: true } }),

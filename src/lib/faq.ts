@@ -35,7 +35,7 @@ export const FAQ = [
   },
   {
     q: "How much does SubmitPro cost?",
-    a: "Every account starts with 10 free submittals and no card is needed. After that it is $0.50 per submittal on prepaid packs, or a monthly plan: Starter at $39 for one recruiter, Team at $99 for up to 10 recruiters and Agency at $199 for up to 20 recruiters. Sales tax is added where it applies. Free submittals carry a small \"Made using submitpro.io\" line at the bottom; any plan or pack removes it.",
+    a: "Every account starts with 10 free submittals and no card is needed. After that it is $0.50 per submittal on prepaid packs, or a monthly plan: Starter at $39 for one recruiter, Team at $99 for up to 10 recruiters and Agency at $199 for up to 20 recruiters. Pay yearly and you get 2 months free: $390, $990 or $1,990 a year, with the same allowance every month. Sales tax is added where it applies. Free submittals carry a small \"Made using submitpro.io\" line at the bottom; any plan or pack removes it.",
   },
   {
     q: "Can my whole recruiting team use one account?",

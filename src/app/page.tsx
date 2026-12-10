@@ -2,6 +2,7 @@ import Link from "next/link";
 import Logo from "@/components/Logo";
 import { SiteFooter } from "@/components/LegalPage";
 import ScrollReveal from "@/components/ScrollReveal";
+import PricingPanel from "@/components/PricingPanel";
 import { PLAN_CARDS } from "@/lib/plans";
 import { FAQ } from "@/lib/faq";
 import { SAME_AS, SITE_NAME, SITE_TAGLINE, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
@@ -229,30 +230,8 @@ export default function Home() {
       <section id="pricing">
         <div className="wrap">
           <h2 className="h2-left">Pricing</h2>
-          <p className="lead-left">Every account starts with 10 free submittals and no card. Sales tax is added where it applies.</p>
-          <div className="price-panel">
-            {plans.map((p) => (
-              <div key={p.name} className={`price-col${p.popular ? " pop" : ""}`}>
-                <div className="price-col-head">
-                  <h3>{p.name}</h3>
-                  {p.popular && <span className="tag">Most popular</span>}
-                </div>
-                <div className="amt">
-                  {p.price}
-                  <small>{p.unit}</small>
-                </div>
-                <span className="who">{p.who}</span>
-                <ul>
-                  {p.perks.map((perk) => (
-                    <li key={perk}>{perk}</li>
-                  ))}
-                </ul>
-                <Link className={`btn${p.popular ? "" : " ghost"}`} href="/sign-up">
-                  Start free
-                </Link>
-              </div>
-            ))}
-          </div>
+          <p className="lead-left">Every account starts with 10 free submittals and no card. Pay yearly and get 2 months free. Sales tax is added where it applies.</p>
+          <PricingPanel />
         </div>
       </section>
 

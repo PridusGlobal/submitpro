@@ -1,7 +1,10 @@
 // Plan cards shown on the landing page and the Billing page. Only list what the app really does.
+// monthly / yearly are US dollars. Yearly = 10 months' price for 12 months (2 months free).
 export const PLAN_CARDS = [
   {
     id: "payg",
+    monthly: null,
+    yearly: null,
     name: "Pay as you go",
     price: "$0.50",
     unit: "each",
@@ -11,6 +14,8 @@ export const PLAN_CARDS = [
   },
   {
     id: "starter",
+    monthly: 39,
+    yearly: 390,
     name: "Starter",
     price: "$39",
     unit: "a month",
@@ -20,6 +25,8 @@ export const PLAN_CARDS = [
   },
   {
     id: "team",
+    monthly: 99,
+    yearly: 990,
     name: "Team",
     price: "$99",
     unit: "a month",
@@ -34,6 +41,8 @@ export const PLAN_CARDS = [
   },
   {
     id: "agency",
+    monthly: 199,
+    yearly: 1990,
     name: "Agency",
     price: "$199",
     unit: "a month",
@@ -42,3 +51,14 @@ export const PLAN_CARDS = [
     popular: false,
   },
 ] as const;
+
+export const YEARLY_BADGE = "2 months free";
+
+// "$32.50": the monthly cost of a yearly plan, rounded to cents
+export function perMonth(yearly: number): string {
+  const v = yearly / 12;
+  return `$${Number.isInteger(v) ? v : v.toFixed(2)}`;
+}
+export function money(n: number): string {
+  return `$${n.toLocaleString("en-US")}`;
+}

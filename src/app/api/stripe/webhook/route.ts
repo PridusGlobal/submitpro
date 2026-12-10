@@ -104,6 +104,7 @@ async function syncSubscription(sub: Stripe.Subscription, known?: Holder) {
     status: sub.status,
     periodStart: item?.current_period_start ?? null,
     periodEnd: item?.current_period_end ?? null,
+    interval: item?.price?.recurring?.interval === "year" ? "year" : "month",
   });
 
   // A team's plan sets how many recruiters it can have

@@ -10,6 +10,7 @@ type Allowance = {
   planLimit: number;
   planUsed: number;
   periodEnd: number | null;
+  resetsAt: number | null;
   freeLeft: number;
   packCredits: number;
   remaining: number;
@@ -59,7 +60,7 @@ export default function UsageBar({ refreshKey }: { refreshKey: number }) {
       <span>
         <strong>{main}</strong>
         {a.packCredits > 0 && <> · {a.packCredits} pack credits</>}
-        {a.periodEnd && <> · renews {new Date(a.periodEnd * 1000).toLocaleDateString()}</>}
+        {a.resetsAt && <> · resets {new Date(a.resetsAt * 1000).toLocaleDateString()}</>}
         {pastDue && <> · <strong>payment failed: please update your card</strong></>}
       </span>
       {canManage && (

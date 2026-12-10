@@ -4,6 +4,8 @@ import { track } from "@vercel/analytics";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PLAN_CARDS } from "@/lib/plans";
+import BillingToggle from "@/components/BillingToggle";
+import PlanPrice from "@/components/PlanPrice";
 
 type Allowance = {
   plan: string | null;
@@ -12,6 +14,8 @@ type Allowance = {
   planLimit: number;
   planUsed: number;
   periodEnd: number | null;
+  interval: "month" | "year" | null;
+  resetsAt: number | null;
   freeLeft: number;
   packCredits: number;
 };
@@ -34,6 +38,7 @@ export default function BillingPanel() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [yearly, setYearly] = useState(true);
 
   useEffect(() => {
     const status = new URLSearchParams(window.location.search).get("status");
@@ -57,21 +62,21 @@ export default function BillingPanel() {
     }
   }, []);
 
-  async function go(path: string, item?: string) {
+  async function go(path: string, item?: string, opts: { yearly?: boolean } = {}) {
     setError("");
     setBusy(item ?? path);
     try {
       const res = await fetch(path, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(item ? { item } : {}),
+        body: JSON.stringify(item ? { item, ...opts } : {}),
       });
       const data = await res.json();
       if (!res.ok || !data.url) throw new Error(data.error || "Something went wrong.");
       // Only ever send people to Stripe's own checkout and billing pages
       const host = new URL(data.url).hostname;
       if (!/(^|\.)stripe\.com$/.test(host)) throw new Error("Unexpected payment page. Please contact support.");
-      if (path.includes("checkout")) track("Checkout Started", { item: item ?? "" });
+      if (path.includes("checkout")) track("Checkout Started", { item: item ?? "", yearly: opts.yearly ? "yes" : "no" });
       window.location.href = data.url;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -111,7 +116,7 @@ export default function BillingPanel() {
             <div className="billing-plan">{a.planName}</div>
             <div className="sub-small">
               {a.plan
-                ? `${a.planUsed} of ${a.planLimit} submittals used this month${a.periodEnd ? ` · renews ${new Date(a.periodEnd * 1000).toLocaleDateString()}` : ""}`
+                ? `${a.planUsed} of ${a.planLimit} submittals used this month${a.resetsAt ? ` · resets ${new Date(a.resetsAt * 1000).toLocaleDateString()}` : ""}${a.periodEnd ? ` · ${a.interval === "year" ? "yearly plan, renews" : "renews"} ${new Date(a.periodEnd * 1000).toLocaleDateString()}` : ""}`
                 : team
                   ? "No team plan yet. Recruiters use their own allowance until you choose one."
                   : `${a.freeLeft} of 10 free submittals left`}
@@ -130,6 +135,7 @@ export default function BillingPanel() {
       {hasPlan && canManage && (
         <p className="sub-small">To switch or cancel your plan, use Manage billing &amp; invoices above.</p>
       )}
+      <BillingToggle yearly={yearly} onChange={setYearly} />
       <div className="grid four">
         {PLAN_CARDS.filter((p) => p.id !== "payg").map((p) => {
           const current = a?.plan === p.id;
@@ -158,9 +164,9 @@ export default function BillingPanel() {
               <button
                 className={`btn${p.popular ? "" : " ghost"}`}
                 disabled={!!busy || hasPlan || !canManage}
-                onClick={() => go("/api/billing/checkout", p.id)}
+                onClick={() => go("/api/billing/checkout", p.id, { yearly })}
               >
-                {busy === p.id ? "Opening checkout…" : hasPlan ? "Switch in Manage billing" : `Choose ${p.name}`}
+                {busy === p.id ? "Opening checkout…" : hasPlan ? "Switch in Manage billing" : `Choose ${p.name}${yearly ? " yearly" : ""}`}
               </button>
             );
           }
@@ -168,10 +174,7 @@ export default function BillingPanel() {
             <div key={p.id} className={`price-card${p.popular ? " pop" : ""}`}>
               {p.popular && <span className="badge">Most popular</span>}
               <h3>{p.name}</h3>
-              <div className="amt">
-                {p.price}
-                <small>{p.unit}</small>
-              </div>
+              {p.monthly && p.yearly && <PlanPrice monthly={p.monthly} yearly={p.yearly} show={yearly ? "year" : "month"} />}
               <span className="who">{p.who} · plus tax where applicable</span>
               <ul>
                 {p.perks.map((perk) => (
