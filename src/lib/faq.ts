@@ -27,7 +27,7 @@ export const FAQ = [
   },
   {
     q: "How do I send the submittal to my client?",
-    a: "Download it as a PDF or copy it as text, then attach it or paste it into your email or applicant tracking system. SubmitPro does not connect directly to an ATS yet.",
+    a: "Download it as a PDF or an editable Word file, or copy it as text, then attach it or paste it into your email or applicant tracking system. SubmitPro does not connect directly to an ATS yet.",
   },
   {
     q: "Do you store candidate resumes?",

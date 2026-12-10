@@ -183,7 +183,7 @@ export default function Home() {
                   <span><strong>Your agency&apos;s name and logo</strong>, contact details hidden with one switch</span>
                 </li>
               </ul>
-              <p className="ba-foot">Download as PDF or copy as text, ready for the client email or your ATS.</p>
+              <p className="ba-foot">Download as PDF or editable Word, or copy as text, ready for the client email or your ATS.</p>
             </div>
           </div>
         </div>

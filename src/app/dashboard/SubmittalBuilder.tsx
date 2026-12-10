@@ -112,6 +112,40 @@ export default function SubmittalBuilder() {
     } catch {}
   }
 
+  const [wordBusy, setWordBusy] = useState(false);
+
+  // Editable .docx copy, built in the browser. Same content and branding as the PDF.
+  async function downloadWord() {
+    if (!result) return;
+    setWordBusy(true);
+    try {
+      const { buildSubmittalDocx } = await import("@/lib/submittalDocx");
+      const name = displayName(result, showContact);
+      const blob = await buildSubmittalDocx({
+        s: result,
+        agency: brandName,
+        logo: brandLogo,
+        name,
+        contact: showContact ? contactLines(result) : [],
+        showContact,
+        madeWith,
+        madeWithUrl: MADE_WITH_URL,
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Submittal - ${name}${brandName ? ` - ${brandName}` : ""}.docx`.replace(/[\\/:*?"<>|]/g, "");
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      track("Word Downloaded");
+    } catch {
+      setError("Could not make the Word file. Please try again, or use Download PDF.");
+    } finally {
+      setWordBusy(false);
+    }
+  }
+
   async function generate(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -146,6 +180,9 @@ export default function SubmittalBuilder() {
           <button className="btn" onClick={() => window.print()}>
             Download PDF
           </button>
+          <button className="btn ghost" onClick={downloadWord} disabled={wordBusy}>
+            {wordBusy ? "Preparing…" : "Download Word"}
+          </button>
           <button
             className="btn ghost"
             onClick={() => navigator.clipboard.writeText(asText(result, brandName, showContact, madeWith))}
@@ -156,8 +193,9 @@ export default function SubmittalBuilder() {
             New submittal
           </button>
           <ContactToggle on={showContact} onChange={toggleContact} />
-          <span className="hint">Tip: in the print window, choose &quot;Save as PDF&quot;.</span>
+          <span className="hint">Tip: in the print window, choose &quot;Save as PDF&quot;. Use Word if you want to edit first.</span>
         </div>
+        {error && <p className="error no-print">{error}</p>}
         {madeWith && (
           <p className="made-note no-print">
             Free submittals show a small &quot;Made using submitpro.io&quot; line at the bottom.{" "}
