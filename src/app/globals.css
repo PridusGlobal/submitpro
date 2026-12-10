@@ -563,6 +563,8 @@ html { scroll-padding-top: 88px; }
 .bill-toggle button:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
 .save-pill { font-size: 12px; font-weight: 800; background: #e9f7ef; color: var(--met); border-radius: 999px; padding: 3px 9px; }
 .bill-toggle button.on .save-pill { background: #3ddc84; color: #0b3d22; }
-.amt .was { font-size: 0.5em; font-weight: 600; color: var(--mist); margin-right: 8px; text-decoration-thickness: 2px; vertical-align: middle; }
+.was { font-size: 14px; font-weight: 600; color: var(--mist); margin-top: 10px; }
+.was + .amt { margin-top: 0; }
+.amt small { white-space: nowrap; }
 .bill-note { display: block; font-size: 13.5px; color: var(--mist); margin: 2px 0 10px; }
 .bill-note .saved { color: var(--met); }

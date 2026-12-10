@@ -17,8 +17,10 @@ export default function PlanPrice({ monthly, yearly, show }: { monthly: number; 
   const saved = monthly * 12 - yearly;
   return (
     <>
+      <div className="was">
+        <s>{money(monthly)} a month</s>
+      </div>
       <div className="amt">
-        <s className="was">{money(monthly)}</s>
         {perMonth(yearly)}
         <small>a month</small>
       </div>
