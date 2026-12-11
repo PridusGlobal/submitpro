@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import { SiteFooter } from "@/components/LegalPage";
@@ -6,6 +7,9 @@ import PricingPanel from "@/components/PricingPanel";
 import { PLAN_CARDS } from "@/lib/plans";
 import { FAQ } from "@/lib/faq";
 import { SAME_AS, SITE_NAME, SITE_TAGLINE, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
+
+// The homepage names itself as the main address. Set here, not in the layout, so other pages don't inherit it.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const plans = PLAN_CARDS;
 
