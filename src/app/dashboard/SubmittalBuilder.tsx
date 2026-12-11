@@ -204,8 +204,9 @@ export default function SubmittalBuilder() {
         )}
         {(result.fit_rating === "Weak fit" || result.fit_rating === "Partial fit") && (
           <div className={`fit-warning no-print ${result.fit_rating === "Weak fit" ? "weak" : ""}`}>
-            <strong>{result.fit_rating}:</strong> this candidate meets {result.musts_met} of {result.musts_total}{" "}
-            must-haves. Consider whether to submit, and read your private notes below first. (This box is not printed.)
+            <strong>{result.fit_rating}:</strong> the resume shows {result.musts_met} of {result.musts_total}{" "}
+            must-haves. Read your private notes below and check the gaps with the candidate before you send it. (This box
+            is not printed.)
           </div>
         )}
         <SubmittalView s={result} agency={brandName} logo={brandLogo} showContact={showContact} madeWith={madeWith} />

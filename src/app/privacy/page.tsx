@@ -45,7 +45,7 @@ export default function Privacy() {
         the submittal, and the result is returned to your browser. We do not keep a copy of resumes or finished
         submittals. Job descriptions are stored only if you click to save them, in our database (hosted by Supabase),
         and you can delete them at any time. If an AI request fails, part of the AI&apos;s response may appear in our
-        error logs, which are deleted automatically after a short period. On a personal account, your agency name and
+        error logs, which are deleted automatically within 30 days (usually within a day). On a personal account, your agency name and
         logo are saved only in your own browser; on a team account, the team name and logo are stored with Clerk so
         every member sees them.
       </p>

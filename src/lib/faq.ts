@@ -11,7 +11,7 @@ export const FAQ = [
   },
   {
     q: "What does a SubmitPro submittal include?",
-    a: "A fit summary, each must-have requirement from the job description marked as met or a gap, key skills, the full work history and the agency's name and logo. The recruiter also gets private notes that are not printed, such as points to confirm with the candidate before sending.",
+    a: "A fit summary, each must-have requirement from the job description marked as met, partial or a gap based on what the resume says, key skills, the full work history and the agency's name and logo. The recruiter also gets private notes that are not printed, such as points to confirm with the candidate before sending.",
   },
   {
     q: "Will the AI make up experience the candidate doesn't have?",
@@ -31,7 +31,7 @@ export const FAQ = [
   },
   {
     q: "Do you store candidate resumes?",
-    a: "No. The resume and job description are sent to our AI provider, Anthropic, to write the submittal, and the result goes back to your browser. Resumes and finished submittals are not kept. Job descriptions are stored only if you choose to save them for reuse, and you can delete them any time.",
+    a: "We don't save resumes or finished submittals. To write each submittal, the resume and job description are sent to our AI provider, Anthropic, and the result comes back to your browser. If a request fails, part of the AI's response may appear in our error logs, which are deleted automatically within 30 days (usually within a day). Job descriptions are stored only if you choose to save them for reuse, and you can delete them any time.",
   },
   {
     q: "How much does SubmitPro cost?",

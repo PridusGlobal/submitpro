@@ -17,6 +17,16 @@ export default function Terms() {
         mistakes. Review every submittal before you send it; you are responsible for what you send to your clients.
       </p>
 
+      <h2>Intended use</h2>
+      <p>
+        SubmitPro is a writing aid. It drafts a submittal for a candidate you have already decided to put forward for a
+        role. It is not designed or intended to screen, score, rank or select candidates, or to make or substantially
+        assist decisions about whom to hire, interview or advance, and you must not use it for those purposes. The fit
+        label and the Met, Partial and Gap labels describe what the resume says about each requirement, to help you
+        write the submittal; they are not an assessment of the candidate. Every decision about which candidates to
+        submit, and what to send, is yours.
+      </p>
+
       <h2>Your account</h2>
       <p>
         Keep your sign-in secure and give accurate details. You are responsible for activity under your account. You

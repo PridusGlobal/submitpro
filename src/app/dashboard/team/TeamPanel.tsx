@@ -69,7 +69,7 @@ export default function TeamPanel() {
                   {a.plan
                     ? `${a.planUsed} of ${a.planLimit} submittals used this month`
                     : "No team plan yet. Recruiters use their own free or personal allowance until you choose one."}
-                  {a.packCredits > 0 && ` · ${a.packCredits} pack credits`}
+                  {a.packCredits > 0 && ` · ${a.packCredits} prepaid submittals left`}
                   {usage?.seats ? ` · ${usage.members} of ${usage.seats} recruiter seats` : ""}
                 </div>
               )}

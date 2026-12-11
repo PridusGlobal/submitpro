@@ -46,7 +46,7 @@ export default function UsageBar({ refreshKey }: { refreshKey: number }) {
   if (payer === "org" && team) {
     main = a.plan
       ? `${team.name} · ${a.planName} plan · ${a.planUsed} of ${a.planLimit} team submittals used this month`
-      : `${team.name} · team pack credits`;
+      : `${team.name} · team prepaid submittals`;
   } else if (a.plan) {
     main = `${a.planName} plan · ${a.planUsed} of ${a.planLimit} submittals used this month`;
   } else {
@@ -59,7 +59,7 @@ export default function UsageBar({ refreshKey }: { refreshKey: number }) {
     <div className={`usage-bar no-print${a.remaining <= 3 || pastDue ? " low" : ""}`}>
       <span>
         <strong>{main}</strong>
-        {a.packCredits > 0 && <> · {a.packCredits} pack credits</>}
+        {a.packCredits > 0 && <> · {a.packCredits} prepaid submittals left</>}
         {a.resetsAt && <> · resets {new Date(a.resetsAt * 1000).toLocaleDateString()}</>}
         {pastDue && <> · <strong>payment failed: please update your card</strong></>}
       </span>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { PLAN_CARDS } from "@/lib/plans";
+import { HIGHLIGHT_BADGE, PLAN_CARDS } from "@/lib/plans";
 import BillingToggle from "./BillingToggle";
 import PlanPrice from "./PlanPrice";
 
@@ -17,7 +17,7 @@ export default function PricingPanel() {
           <div key={p.name} className={`price-col${p.popular ? " pop" : ""}`}>
             <div className="price-col-head">
               <h3>{p.name}</h3>
-              {p.popular && <span className="tag">Most popular</span>}
+              {p.popular && <span className="tag">{HIGHLIGHT_BADGE}</span>}
             </div>
             {p.monthly && p.yearly ? (
               <PlanPrice monthly={p.monthly} yearly={p.yearly} show={yearly ? "year" : "month"} />
@@ -37,7 +37,7 @@ export default function PricingPanel() {
               ))}
             </ul>
             <Link className={`btn${p.popular ? "" : " ghost"}`} href="/sign-up">
-              Start free
+              {p.monthly ? "Start with 10 free submittals" : "Start free"}
             </Link>
           </div>
         ))}

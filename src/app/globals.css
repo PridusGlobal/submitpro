@@ -689,3 +689,6 @@ html { scroll-padding-top: 88px; }
 
 /* Help requests on the admin page: let long questions wrap */
 .admin-table td:has(> .wrap-cell-text) { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 260px; max-width: 520px; }
+
+/* Renewal terms shown right under the Monthly / Yearly switch */
+.renew-note { margin: -12px 0 24px; font-size: 13.5px; line-height: 1.5; color: var(--mist); max-width: 640px; }

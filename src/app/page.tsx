@@ -96,10 +96,11 @@ export default function Home() {
       <header className="hero">
         <div className="wrap hero-grid">
           <div className="hero-copy">
-            <h1>Submittals that win the interview, written in 30 seconds.</h1>
+            <h1>Submittals that make the case for your candidate, in about 30 seconds.</h1>
             <p className="sub">
-              Upload a resume and paste the job description. SubmitPro checks the candidate against every requirement,
-              flags gaps honestly, hides or shows contact details as you choose and puts your agency&apos;s name on it.
+              You&apos;ve picked the candidate. Upload their resume and paste the job description. SubmitPro maps the
+              resume to every requirement, flags gaps honestly, hides or shows contact details as you choose and puts
+              your agency&apos;s name on it.
             </p>
             <div className="cta-row">
               <Link className="btn" href="/sign-up">
@@ -165,7 +166,7 @@ export default function Home() {
               </div>
               <p className="ba-foot">
                 A 4-page resume, the job description in another tab and a client template to copy into. Contact details
-                to remove by hand.
+                to remove by hand. In my 15 years of US staffing, that&apos;s 15–20 minutes per candidate.
               </p>
             </div>
             <div className="ba-card after" data-reveal style={{ ["--d" as string]: "0.15s" }}>

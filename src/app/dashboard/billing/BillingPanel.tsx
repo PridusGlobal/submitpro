@@ -3,7 +3,7 @@
 import { track } from "@vercel/analytics";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { PLAN_CARDS } from "@/lib/plans";
+import { PLAN_CARDS, HIGHLIGHT_BADGE } from "@/lib/plans";
 import BillingToggle from "@/components/BillingToggle";
 import PlanPrice from "@/components/PlanPrice";
 
@@ -120,7 +120,7 @@ export default function BillingPanel() {
                 : team
                   ? "No team plan yet. Recruiters use their own allowance until you choose one."
                   : `${a.freeLeft} of 10 free submittals left`}
-              {a.packCredits > 0 && ` · ${a.packCredits} pack credits`}
+              {a.packCredits > 0 && ` · ${a.packCredits} prepaid submittals left`}
             </div>
           </div>
           {st?.hasCustomer && canManage && (
@@ -172,7 +172,7 @@ export default function BillingPanel() {
           }
           return (
             <div key={p.id} className={`price-card${p.popular ? " pop" : ""}`}>
-              {p.popular && <span className="badge">Most popular</span>}
+              {p.popular && <span className="badge">{HIGHLIGHT_BADGE}</span>}
               <h3>{p.name}</h3>
               {p.monthly && p.yearly && <PlanPrice monthly={p.monthly} yearly={p.yearly} show={yearly ? "year" : "month"} />}
               <span className="who">{p.who} · plus tax where applicable</span>
@@ -189,7 +189,7 @@ export default function BillingPanel() {
 
       <h2 className="billing-h2">Pay as you go</h2>
       <p className="sub-small">
-        Prepaid submittals at $0.50 each. They never expire and are used after any monthly allowance.{" "}
+        Prepaid submittals at $0.50 each. They don&apos;t expire while your account is open and are used after any monthly allowance.{" "}
         {team ? `Packs bought here are added to ${team.name}.` : "Packs bought here are added to your personal account."}
       </p>
       <div className="packs">

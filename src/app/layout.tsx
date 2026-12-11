@@ -6,7 +6,7 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 import HelpBubble from "@/components/HelpBubble";
 
 const description =
-  "SubmitPro is an AI candidate submittal builder for US staffing agencies. Upload a resume, paste the job description and get a client-ready, branded submittal in 30 seconds, with every requirement checked and gaps flagged.";
+  "SubmitPro is an AI candidate submittal builder for US staffing agencies. Upload a resume, paste the job description and get a client-ready, branded submittal in about 30 seconds, with every requirement checked and gaps flagged.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: "SubmitPro: client-ready candidate submittals in 30 seconds",
+    title: "SubmitPro: client-ready candidate submittals in about 30 seconds",
     description,
     locale: "en_US",
   },
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   verification: { other: { "msvalidate.01": "002534476B95361236CC45BA39A6EA73" } },
   twitter: {
     card: "summary_large_image",
-    title: "SubmitPro: client-ready candidate submittals in 30 seconds",
+    title: "SubmitPro: client-ready candidate submittals in about 30 seconds",
     description,
   },
 };

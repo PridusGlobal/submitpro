@@ -9,7 +9,7 @@ export const PLAN_CARDS = [
     price: "$0.50",
     unit: "each",
     who: "Try it with no commitment",
-    perks: ["10 free submittals to start", "Then prepaid packs from $25", "Credits never expire"],
+    perks: ["10 free submittals to start", "Then prepaid packs from $25", "Packs don't expire while your account is open"],
     popular: false,
   },
   {
@@ -51,6 +51,9 @@ export const PLAN_CARDS = [
     popular: false,
   },
 ] as const;
+
+// Label on the highlighted plan. Describes who it suits, not a sales claim.
+export const HIGHLIGHT_BADGE = "Best for small teams";
 
 export const YEARLY_BADGE = "2 months free";
 
