@@ -317,15 +317,18 @@ section { padding: 76px 0; }
   .skills div { flex-direction: column; gap: 0; }
 }
 
-/* Contact details switch */
-.switch { flex-direction: row !important; align-items: center; gap: 12px !important; cursor: pointer; font-weight: 600; }
+/* Contact details switch. Laid out as a flex row everywhere, not only inside .builder:
+   on the finished-submittal toolbar the label was inline, so the track span collapsed to
+   nothing and only a white dot was left on the light page. */
+.switch { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 12px !important; cursor: pointer; font-weight: 600; color: var(--ink); }
 .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.switch-track { flex: none; width: 44px; height: 26px; border-radius: 999px; background: #dcdfea; border: 1px solid var(--stroke-bright); position: relative; transition: background .2s; }
-.switch-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .2s; }
-.switch input:checked + .switch-track { background: var(--violet); border-color: transparent; }
+.switch-track { display: inline-block; flex: none; width: 44px; height: 26px; border-radius: 999px; background: #8e93ab; border: 1px solid #7a7f98; position: relative; transition: background .2s, border-color .2s; }
+.switch-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(20, 22, 58, 0.35); transition: transform .2s; }
+.switch:hover .switch-track { border-color: var(--ink); }
+.switch input:checked + .switch-track { background: var(--violet); border-color: var(--violet); }
 .switch input:checked + .switch-track::after { transform: translateX(18px); }
 .switch input:focus-visible + .switch-track { outline: 2px solid var(--cyan); outline-offset: 2px; }
-.switch-text { display: flex; flex-direction: column; font-size: 15px; }
+.switch-text { display: flex; flex-direction: column; font-size: 15px; line-height: 1.35; }
 .switch-text small { color: var(--mist); font-weight: 400; font-size: 13px; }
 .toolbar .switch { margin-left: 4px; }
 .paper-contact { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 13px; color: var(--paper-muted); }
