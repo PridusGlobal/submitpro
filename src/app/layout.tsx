@@ -3,6 +3,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import HelpBubble from "@/components/HelpBubble";
 
 const description =
   "SubmitPro is an AI candidate submittal builder for US staffing agencies. Upload a resume, paste the job description and get a client-ready, branded submittal in 30 seconds, with every requirement checked and gaps flagged.";
@@ -72,6 +73,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <body>
           <div className="aurora" aria-hidden="true" />
           {children}
+          {/* "How can I help?" bubble on the public pages (hidden on sign-in pages and inside the app) */}
+          <HelpBubble />
           {/* Cookie-free visit statistics (Vercel Web Analytics) */}
           <Analytics />
         </body>

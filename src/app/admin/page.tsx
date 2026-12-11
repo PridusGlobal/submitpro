@@ -84,6 +84,14 @@ async function loadSubmittals() {
   };
 }
 
+// Questions visitors left in the website's help bubble, with their email
+async function loadHelpRequests() {
+  await ensureSchema();
+  const rows = await db()<{ email: string; question: string; page: string; created_at: Date }[]>`
+    select email, question, page, created_at from app.help_requests order by created_at desc limit 50`;
+  return rows.map((r) => ({ ...r, when: r.created_at.getTime() }));
+}
+
 async function loadStripe() {
   const s = stripe();
   const [subs, invoices] = await Promise.all([
@@ -138,10 +146,11 @@ async function settle<T>(p: Promise<T>): Promise<{ ok: true; v: T } | { ok: fals
 export default async function AdminPage() {
   if (!(await isSiteAdmin())) notFound();
 
-  const [clerk, subm, pay, now] = await Promise.all([
+  const [clerk, subm, pay, help, now] = await Promise.all([
     settle(loadClerk()),
     settle(loadSubmittals()),
     settle(loadStripe()),
+    settle(loadHelpRequests()),
     requestTime(),
   ]);
 
@@ -243,6 +252,21 @@ export default async function AdminPage() {
               .slice(0, 25)
               .map((r) => [r.name, <a key="e" href={`mailto:${r.email}`}>{r.email}</a>, fmtDate(r.joined), `${r.freeUsed} / 10`, fmtWhen(r.lastSeen)])}
             empty="Nobody has used a free submittal yet."
+          />
+        </section>
+
+        <section className="admin-card">
+          <h2>Questions from the help bubble</h2>
+          {!help.ok && <p className="error">Couldn&apos;t load help requests: {help.err}</p>}
+          <Table
+            head={["When", "Email", "Question", "Page"]}
+            rows={(help.ok ? help.v : []).map((r) => [
+              fmtWhen(r.when),
+              <a key="e" href={`mailto:${r.email}?subject=${encodeURIComponent("Your SubmitPro question")}`}>{r.email}</a>,
+              <span key="q" className="wrap-cell-text">{r.question}</span>,
+              r.page || "–",
+            ])}
+            empty="No questions yet. When a visitor leaves their email in the help bubble, it shows here."
           />
         </section>
 

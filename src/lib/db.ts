@@ -58,6 +58,17 @@ export async function ensureSchema() {
         )`;
       await q`create index if not exists submittal_events_time on app.submittal_events (created_at desc)`;
       await q`alter table app.submittal_events enable row level security`;
+      // Questions from the website's help bubble that a visitor asked the team to answer by email
+      await q`
+        create table if not exists app.help_requests (
+          id bigserial primary key,
+          email text not null,
+          question text not null,
+          page text not null default '',
+          created_at timestamptz not null default now()
+        )`;
+      await q`create index if not exists help_requests_time on app.help_requests (created_at desc)`;
+      await q`alter table app.help_requests enable row level security`;
     })().catch((err) => {
       ready = null; // try again on the next request
       throw err;
