@@ -2,9 +2,11 @@ import { NextResponse } from "next/server";
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
 // Pages and APIs that need a logged-in recruiter.
-// Every API needs a login except Stripe's webhook (Stripe signs those requests instead).
+// Every API needs a login except Stripe's webhook (Stripe signs those requests instead) and the help bubble.
 const isProtected = createRouteMatcher(["/dashboard(.*)", "/admin(.*)", "/api/(.*)"]);
 const isPublicApi = createRouteMatcher(["/api/stripe/webhook"]);
+// The website's help bubble: open to signed-out visitors, but still only from SubmitPro's own pages
+const isOpenApi = createRouteMatcher(["/api/help", "/api/help/(.*)"]);
 const isApi = createRouteMatcher(["/api/(.*)"]);
 
 // Requests that change something must come from SubmitPro's own pages, not another website
@@ -24,7 +26,7 @@ export default clerkMiddleware(
     if (isApi(req) && !isPublicApi(req) && fromOtherSite(req)) {
       return NextResponse.json({ error: "Requests from other websites are not allowed." }, { status: 403 });
     }
-    if (isProtected(req) && !isPublicApi(req)) {
+    if (isProtected(req) && !isPublicApi(req) && !isOpenApi(req)) {
       await auth.protect();
     }
   },

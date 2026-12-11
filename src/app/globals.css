@@ -568,3 +568,121 @@ html { scroll-padding-top: 88px; }
 .amt small { white-space: nowrap; }
 .bill-note { display: block; font-size: 13.5px; color: var(--mist); margin: 2px 0 10px; }
 .bill-note .saved { color: var(--met); }
+
+/* ---------- "How can I help?" bubble: frosted glass over the page ---------- */
+.help {
+  position: fixed; right: 20px; bottom: 20px; z-index: 50;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 12px;
+  font-family: var(--body);
+}
+.help-bubble, .help-panel {
+  background: rgba(255, 255, 255, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(20px) saturate(175%);
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
+}
+.help-bubble {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  padding: 11px 17px 11px 13px; border-radius: 999px;
+  font: inherit; font-weight: 700; font-size: 14.5px; color: var(--ink);
+  box-shadow: 0 0 0 1px rgba(91, 63, 214, 0.16), 0 14px 34px -12px rgba(20, 22, 58, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.help-bubble svg { color: var(--violet); flex: none; }
+.help-bubble:hover {
+  transform: translateY(-1px); background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 0 0 1px rgba(91, 63, 214, 0.3), 0 18px 40px -12px rgba(20, 22, 58, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.help-panel {
+  width: min(370px, calc(100vw - 32px)); max-height: min(560px, calc(100vh - 110px));
+  display: flex; flex-direction: column; overflow: hidden; border-radius: 18px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(241, 238, 254, 0.6));
+  box-shadow: 0 0 0 1px rgba(20, 22, 58, 0.06), 0 32px 64px -24px rgba(20, 22, 58, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  animation: help-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.help-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 14px 12px 16px; border-bottom: 1px solid rgba(20, 22, 58, 0.08);
+}
+.help-head strong { display: block; font-family: var(--display); font-size: 16px; letter-spacing: -0.01em; }
+.help-head span { display: block; font-size: 12.5px; color: var(--mist); }
+.help-x {
+  flex: none; width: 32px; height: 32px; display: grid; place-items: center; cursor: pointer;
+  border-radius: 999px; border: 1px solid rgba(20, 22, 58, 0.08); background: rgba(255, 255, 255, 0.65); color: var(--mist);
+}
+.help-x:hover { color: var(--ink); background: #fff; }
+.help-log { flex: 1; min-height: 140px; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.help-msg {
+  max-width: 88%; padding: 9px 12px; border-radius: 14px; font-size: 14.5px; line-height: 1.45;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.help-msg.bot {
+  align-self: flex-start; color: var(--ink); background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(20, 22, 58, 0.07); border-bottom-left-radius: 4px;
+}
+.help-msg.me { align-self: flex-end; color: #fff; background: var(--violet); border-bottom-right-radius: 4px; }
+.help-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.help-chip {
+  font: inherit; font-size: 13px; font-weight: 600; color: var(--violet); cursor: pointer;
+  padding: 6px 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(91, 63, 214, 0.25);
+}
+.help-chip:hover { background: #fff; border-color: var(--violet); }
+.help-typing { display: inline-flex; gap: 4px; padding: 12px 14px; }
+.help-typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--mist); opacity: 0.4; animation: help-dot 1s infinite ease-in-out; }
+.help-typing span:nth-child(2) { animation-delay: 0.15s; }
+.help-typing span:nth-child(3) { animation-delay: 0.3s; }
+.help-error { color: var(--gap); font-size: 13.5px; }
+.help-link {
+  align-self: flex-start; padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 13.5px; font-weight: 600; color: var(--violet); text-decoration: underline; text-underline-offset: 2px;
+}
+.help-form {
+  display: grid; gap: 6px; padding: 12px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(20, 22, 58, 0.08);
+}
+.help-form label { font-size: 12.5px; font-weight: 600; color: var(--mist); }
+.help-form input, .help-form textarea {
+  font: inherit; font-size: 14px; color: var(--ink); padding: 8px 10px; resize: vertical;
+  background: #fff; border: 1px solid var(--stroke-bright); border-radius: 8px;
+}
+.help-form-row { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+.help-form-row .help-link { align-self: center; }
+.help-input {
+  display: flex; gap: 8px; padding: 10px 12px 8px;
+  border-top: 1px solid rgba(20, 22, 58, 0.08); background: rgba(255, 255, 255, 0.4);
+}
+.help-input input {
+  flex: 1; min-width: 0; font: inherit; font-size: 14.5px; color: var(--ink); padding: 10px 12px;
+  border-radius: 10px; border: 1px solid rgba(20, 22, 58, 0.12); background: rgba(255, 255, 255, 0.92);
+}
+.help-input input:focus-visible { outline: 2px solid var(--violet); outline-offset: 0; border-radius: 10px; }
+.help-send {
+  flex: none; width: 42px; height: 42px; display: grid; place-items: center; cursor: pointer;
+  border: 0; border-radius: 10px; color: #fff; background: var(--violet);
+}
+.help-send:hover { background: #4b32c3; }
+.help-send:disabled { opacity: 0.45; cursor: not-allowed; }
+.help-foot { padding: 0 14px 11px; font-size: 11.5px; line-height: 1.4; color: var(--mist); background: rgba(255, 255, 255, 0.4); }
+.help-foot .help-link { font-size: 11.5px; }
+@keyframes help-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes help-dot { 0%, 100% { opacity: 0.3; transform: translateY(0); } 50% { opacity: 0.9; transform: translateY(-3px); } }
+@media (max-width: 560px) {
+  .help { right: 12px; bottom: 12px; }
+  .help-panel { width: calc(100vw - 24px); max-height: calc(100vh - 96px); }
+  .help-bubble-text { display: none; }
+  .help-bubble { padding: 13px; }
+}
+/* Solid panels where the browser can't blur, or the visitor asked for less transparency */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .help-bubble, .help-panel { background: #ffffff; border-color: var(--stroke); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .help-bubble, .help-panel { background: #ffffff; border-color: var(--stroke); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .help-panel, .help-typing span { animation: none; }
+  .help-bubble { transition: none; }
+}
+
+/* Help requests on the admin page: let long questions wrap */
+.admin-table td:has(> .wrap-cell-text) { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 260px; max-width: 520px; }

@@ -54,6 +54,15 @@ export default function Privacy() {
         show the candidate&apos;s contact details on a submittal.
       </p>
 
+      <h2>Help chat on our website</h2>
+      <p>
+        Questions you type into the &quot;How can I help?&quot; chat are sent to Anthropic to write an answer from our
+        published FAQ and pricing. We do not store the chat. If you choose to leave your email so the team can reply,
+        we store your email address, your question and the page you asked from in our database (hosted by Supabase),
+        use them only to answer you, and delete them within 12 months. Please don&apos;t type personal or candidate
+        details into the chat.
+      </p>
+
       <h2>How we use information</h2>
       <ul>
         <li>To provide SubmitPro, including sign-in, creating submittals and counting usage.</li>
@@ -67,7 +76,7 @@ export default function Privacy() {
       <p>
         Only the service providers needed to run SubmitPro: Clerk (sign-in and teams), Stripe and its Link service
         (payments), Anthropic (AI processing), Vercel (hosting and website statistics), Supabase (database for saved
-        job descriptions) and Google Workspace (email). Each handles data under its own privacy terms. We may also
+        job descriptions and help requests) and Google Workspace (email). Each handles data under its own privacy terms. We may also
         disclose information if the law requires it.
       </p>
 
