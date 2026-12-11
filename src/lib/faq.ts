@@ -11,7 +11,7 @@ export const FAQ = [
   },
   {
     q: "What does a SubmitPro submittal include?",
-    a: "A fit summary, each must-have requirement from the job description marked as met or a gap, key skills, relevant experience and the agency's name and logo. The recruiter also gets private notes that are not printed, such as points to confirm with the candidate before sending.",
+    a: "A fit summary, each must-have requirement from the job description marked as met or a gap, key skills, the full work history and the agency's name and logo. The recruiter also gets private notes that are not printed, such as points to confirm with the candidate before sending.",
   },
   {
     q: "Will the AI make up experience the candidate doesn't have?",

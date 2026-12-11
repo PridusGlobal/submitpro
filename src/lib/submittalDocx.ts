@@ -174,7 +174,7 @@ export async function buildSubmittalDocx(d: DocxInput): Promise<Blob> {
     ...s.skills.map(
       (g) => new Paragraph({ spacing: { after: 60 }, children: [run(`${g.category}: `, { bold: true }), run(g.items.join(", "))] }),
     ),
-    heading("Relevant experience"),
+    heading("Work experience"),
   ];
   for (const x of s.experience) {
     body.push(

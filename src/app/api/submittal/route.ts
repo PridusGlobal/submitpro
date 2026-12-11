@@ -121,7 +121,8 @@ export async function POST(req: Request) {
     const ask = () =>
       client.messages.create({
         model: MODEL,
-        max_tokens: 6000,
+        // Room for a long work history: a cut-off answer would lose the later roles
+        max_tokens: 12000,
         system: SYSTEM_PROMPT,
         tools: [SUBMITTAL_TOOL],
         // This model does not accept a forced tool choice; the prompt requires the tool instead

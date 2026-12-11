@@ -454,7 +454,7 @@ function SubmittalView({
       </section>
 
       <section>
-        <h3>Relevant experience</h3>
+        <h3>Work experience</h3>
         {s.experience.map((x, i) => (
           <div className="role" key={i}>
             <div className="role-head">
@@ -463,11 +463,13 @@ function SubmittalView({
               </strong>
               <span>{x.dates}</span>
             </div>
-            <ul>
-              {x.highlights.map((h, j) => (
-                <li key={j}>{h}</li>
-              ))}
-            </ul>
+            {x.highlights.length > 0 && (
+              <ul>
+                {x.highlights.map((h, j) => (
+                  <li key={j}>{h}</li>
+                ))}
+              </ul>
+            )}
           </div>
         ))}
       </section>
@@ -529,7 +531,7 @@ function asText(s: Submittal, agency: string, showContact: boolean, madeWith = f
     "SKILLS",
     ...s.skills.map((g) => `- ${g.category}: ${g.items.join(", ")}`),
     "",
-    "RELEVANT EXPERIENCE",
+    "WORK EXPERIENCE",
     ...s.experience.flatMap((x) => [`${x.title}, ${x.company} (${x.dates})`, ...x.highlights.map((h) => `  - ${h}`)]),
   ];
   if (s.education.length) lines.push("", "EDUCATION", ...s.education.map((e) => `- ${e}`));
