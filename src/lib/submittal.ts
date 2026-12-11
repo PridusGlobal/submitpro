@@ -191,7 +191,9 @@ Rules:
 - Mark "met" only when the resume shows every named skill or condition in that requirement. If any named item is missing or unclear (for example the requirement lists HTL and the resume never mentions it), mark "partial" and say which item is missing.
 - why_this_candidate: 2 to 4 sentences written FOR THE CLIENT in plain business English, leading with the strongest match to this role. State any important gap factually and neutrally (for example "His AEM work has been front-end; Java/OSGi back-end experience is not shown"). Never use recruiter-to-recruiter language such as "a stretch", "long shot", "don't submit" or advice on whether to submit; put that judgement in recruiter_notes instead.
 - Group skills into clear categories (for example Languages, Frameworks, Cloud, Tools, Domain). Put each skill in one place only; do not dump everything into one list.
-- Experience: most recent first, at most 4 roles, 2 to 3 short highlights each, picked for relevance to the job.
+- Experience: include EVERY role in the resume, most recent first, with title, company and dates copied exactly as written. Clients expect the full work history, so never drop, merge or skip a role, even an old, short or unrelated one. If one employer lists several positions, list each position as its own role.
+- Highlights: give the most recent and most relevant roles 2 to 3 short highlights picked for relevance to the job. Give older or less relevant roles 1 short highlight, or none when the resume gives no detail. Keep every highlight to one line.
+- Before calling the tool, count the roles in the resume and check that experience has exactly that many entries.
 - recruiter_notes: short private notes for the recruiter, such as items to verify before sending (visa, notice period, an unexplained gap), and your frank view on whether this candidate is worth submitting. Use an empty list if none.
 - fit_rating must reflect musts_met out of musts_total: Strong fit when nearly all are met, Weak fit when most are gaps.
 - Write in US English. Be concise and specific.`;
@@ -248,6 +250,7 @@ export const SUBMITTAL_TOOL = {
       },
       experience: {
         type: "array",
+        description: "Every role in the resume, most recent first. Never leave a role out.",
         items: {
           type: "object",
           properties: {
