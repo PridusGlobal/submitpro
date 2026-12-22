@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Logo from "@/components/Logo";
-import { SiteFooter } from "@/components/LegalPage";
 import ScrollReveal from "@/components/ScrollReveal";
-import PricingPanel from "@/components/PricingPanel";
+import HeroCard from "@/components/landing/HeroCard";
+import BeforeAfter from "@/components/landing/BeforeAfter";
+import Features from "@/components/landing/Features";
+import Pricing from "@/components/landing/Pricing";
+import Faq from "@/components/landing/Faq";
+import Proof from "@/components/landing/Proof";
+import { MagneticLink, Reveal, SmoothScroll } from "@/components/landing/motion";
+import s from "@/components/landing/landing.module.css";
 import { PLAN_CARDS } from "@/lib/plans";
 import { FAQ } from "@/lib/faq";
 import { SAME_AS, SITE_NAME, SITE_TAGLINE, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
@@ -62,217 +68,156 @@ const structuredData = {
   ],
 };
 
-// The hero shows the product doing its one job: checking a candidate against the role
-const previewRows = [
-  { req: "5+ years AEM development", status: "met", note: "8 years across retail and banking" },
-  { req: "Java, Sling, OSGi, JCR", status: "met", note: "Sling Models and OSGi services in production" },
-  { req: "AEM as a Cloud Service", status: "met", note: "Led a cloud migration in 2024" },
-  { req: "Adobe Certified Expert", status: "gap", note: "Not on the resume. Confirm before sending." },
-];
-
 export default function Home() {
   return (
-    <>
+    <div className={s.page}>
       <script
         type="application/ld+json"
         // JSON-LD must be raw JSON; "<" is escaped so the text can never close the script tag
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
       />
-      <nav className="nav">
-        <div className="wrap nav-inner">
+      <SmoothScroll />
+
+      <nav className={s.nav}>
+        <div className={`${s.wrap} ${s.navInner}`}>
           <Logo />
-          <div className="nav-links">
-            <Link href="/sign-in" className="nav-signin">
-              Sign in
-            </Link>
-            <Link className="btn small" href="/sign-up">
-              Start free
-            </Link>
+          <div className={s.navLinks}>
+            <a href="#how" className={s.navLink}>How it works</a>
+            <a href="#pricing" className={s.navLink}>Pricing</a>
+            <Link href="/sign-in" className={s.navLink}>Sign in</Link>
+            <MagneticLink href="/sign-up" size="sm">Start free</MagneticLink>
           </div>
         </div>
       </nav>
 
       <main>
-      <header className="hero">
-        <div className="wrap hero-grid">
-          <div className="hero-copy">
-            <h1>Submittals that make the case for your candidate, in about 30 seconds.</h1>
-            <p className="sub">
-              You&apos;ve picked the candidate. Upload their resume and paste the job description. SubmitPro maps the
-              resume to every requirement, flags gaps honestly, hides or shows contact details as you choose and puts
-              your agency&apos;s name on it.
-            </p>
-            <div className="cta-row">
-              <Link className="btn" href="/sign-up">
-                Create your first submittal free
-              </Link>
-              <a className="btn ghost" href="#how">
-                See how it works
-              </a>
+        <header className={s.hero}>
+          <div className={`${s.wrap} ${s.heroGrid}`}>
+            <div className={s.heroCopy}>
+              <Reveal y={10}>
+                <p className={s.kicker}>For US staffing agencies and recruiters</p>
+              </Reveal>
+              <Reveal delay={0.05}>
+                <h1>
+                  The submittal your client reads first, <span className={s.h1Soft}>ready in about 30 seconds.</span>
+                </h1>
+              </Reveal>
+              <Reveal delay={0.12}>
+                <p className={s.lede}>
+                  Upload the candidate&apos;s resume and paste the job description. SubmitPro checks every must-have,
+                  flags gaps instead of hiding them, and writes a client-ready submittal under your agency&apos;s name.
+                </p>
+              </Reveal>
+              <Reveal delay={0.18} className={s.ctaRow}>
+                <MagneticLink href="/sign-up">Create your first submittal free</MagneticLink>
+                <MagneticLink href="#how" variant="ghost">See how it works</MagneticLink>
+              </Reveal>
+              <Reveal delay={0.24}>
+                <p className={s.trust}>
+                  <span>10 free submittals</span>
+                  <span>No credit card</span>
+                  <span>Built by a recruiter with 15 years in US staffing</span>
+                </p>
+              </Reveal>
             </div>
-            <p className="fine">10 free submittals, no card needed. Built by a recruiter with 15 years in US staffing.</p>
+            <HeroCard />
           </div>
+        </header>
 
-          <figure className="preview glass" aria-label="Example of a SubmitPro submittal">
-            <div className="preview-head">
-              <div>
-                <div className="preview-name">Emily R.</div>
-                <div className="preview-role">Senior AEM Developer, New York</div>
-              </div>
-              <div className="preview-fit">
-                Strong fit
-                <span>3 of 4 must-haves</span>
-              </div>
-            </div>
-            <ul className="preview-rows">
-              {previewRows.map((r, i) => (
-                <li key={r.req} className="preview-row" style={{ animationDelay: `${0.35 + i * 0.28}s` }}>
-                  <span className={`chip ${r.status}`}>{r.status === "met" ? "Met" : "Gap"}</span>
-                  <span>
-                    <strong>{r.req}</strong>
-                    <em>{r.note}</em>
-                  </span>
-                </li>
+        <section className={s.section}>
+          <div className={s.wrap}>
+            <Reveal className={s.sectionHead}>
+              <h2>Formatting doesn&apos;t win interviews. Fit does.</h2>
+              <p>The same candidate, written up two ways.</p>
+            </Reveal>
+            <BeforeAfter />
+          </div>
+        </section>
+
+        <section id="how" className={`${s.section} ${s.sectionTint}`}>
+          <div className={s.wrap}>
+            <Reveal className={s.sectionHead}>
+              <h2>How it works</h2>
+              <p>Three steps. Nothing to install.</p>
+            </Reveal>
+            <ol className={s.steps}>
+              {[
+                ["Upload the resume", "PDF or Word, in any layout."],
+                ["Paste the job description", "SubmitPro picks out the must-haves and checks the candidate against each one."],
+                ["Send a branded submittal", "Fit summary, requirements matched and gaps flagged, under your logo."],
+              ].map(([t, d], i) => (
+                <Reveal key={t} delay={i * 0.1} className={s.step}>
+                  <span className={s.stepNum}>{i + 1}</span>
+                  <h3>{t}</h3>
+                  <p>{d}</p>
+                </Reveal>
               ))}
-            </ul>
-            <figcaption>Sample submittal for a made-up candidate</figcaption>
-          </figure>
-        </div>
-      </header>
+            </ol>
+          </div>
+        </section>
 
-      <section className="band">
-        <div className="wrap">
-          <h2 className="h2-left">Formatting doesn&apos;t win interviews. Fit does.</h2>
-          <p className="lead-left">
-            Every submittal means rewriting a resume, drafting a summary and scrubbing contact details. Here&apos;s the
-            same candidate, before and after.
-          </p>
-          <div className="ba">
-            <div className="ba-card" data-reveal>
-              <div className="ba-top">
-                <strong>By hand</strong>
-                <span>15–20 minutes</span>
-              </div>
-              <div className="ba-lines" aria-hidden="true">
-                <i className="h" style={{ width: "58%" }} />
-                <i style={{ width: "94%" }} />
-                <i style={{ width: "86%" }} />
-                <i className="hl" style={{ width: "72%" }} />
-                <i style={{ width: "90%" }} />
-                <i className="h gap-top" style={{ width: "44%" }} />
-                <i style={{ width: "96%" }} />
-                <i className="hl" style={{ width: "80%" }} />
-                <i style={{ width: "66%" }} />
-              </div>
-              <p className="ba-foot">
-                A 4-page resume, the job description in another tab and a client template to copy into. Contact details
-                to remove by hand. In my 15 years of US staffing, that&apos;s 15–20 minutes per candidate.
+        <section className={s.section}>
+          <div className={s.wrap}>
+            <Reveal className={s.sectionHead}>
+              <h2>Everything a submittal needs. Nothing it shouldn&apos;t say.</h2>
+              <p>SubmitPro only uses what&apos;s in the resume, and tells you where the gaps are.</p>
+            </Reveal>
+            <Features />
+          </div>
+        </section>
+
+        <section className={`${s.section} ${s.sectionTint}`}>
+          <div className={s.wrap}>
+            <Proof />
+          </div>
+        </section>
+
+        <section id="pricing" className={s.section}>
+          <div className={s.wrap}>
+            <Reveal className={s.sectionHead}>
+              <h2>Simple pricing</h2>
+              <p>Start with 10 free submittals. Pay yearly and get 2 months free.</p>
+            </Reveal>
+            <Pricing />
+          </div>
+        </section>
+
+        <section id="faq" className={`${s.section} ${s.sectionTint}`}>
+          <div className={`${s.wrap} ${s.faqGrid}`}>
+            <Reveal className={s.sectionHead}>
+              <h2>Questions recruiters ask</h2>
+              <p>
+                Something else? Email <a href="mailto:support@submitpro.io">support@submitpro.io</a>
               </p>
-            </div>
-            <div className="ba-card after" data-reveal style={{ ["--d" as string]: "0.15s" }}>
-              <div className="ba-top">
-                <strong>With SubmitPro</strong>
-                <span>About 30 seconds</span>
-              </div>
-              <ul className="ba-list">
-                <li>
-                  <span><strong>Why this candidate:</strong> a short fit summary in plain English</span>
-                </li>
-                <li>
-                  <span><strong>Requirements match:</strong> every must-have marked Met, Partial or Gap</span>
-                </li>
-                <li>
-                  <span><strong>Key skills and experience</strong>, only what the resume actually says</span>
-                </li>
-                <li>
-                  <span><strong>Your agency&apos;s name and logo</strong>, contact details hidden with one switch</span>
-                </li>
-              </ul>
-              <p className="ba-foot">Download as PDF or editable Word, or copy as text, ready for the client email or your ATS.</p>
-            </div>
+            </Reveal>
+            <Faq />
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="how">
-        <div className="wrap">
-          <h2 className="h2-left" style={{ marginBottom: 44 }}>How it works</h2>
-          <ol className="steps-line" data-reveal>
-            <li>
-              <b>1</b>
-              <h3>Upload the resume</h3>
-              <p>PDF or Word, in any layout.</p>
-            </li>
-            <li>
-              <b>2</b>
-              <h3>Paste the job description</h3>
-              <p>SubmitPro picks out the must-haves and checks the candidate against each one.</p>
-            </li>
-            <li>
-              <b>3</b>
-              <h3>Send a branded submittal</h3>
-              <p>Fit summary, requirements matched and gaps flagged, under your logo.</p>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <section className="founder">
-        <div className="wrap">
-          <figure data-reveal>
-            <blockquote>
-              &ldquo;I&apos;ve spent 15 years recruiting for US clients. The submittal was always the part I dreaded:
-              important, repetitive and never quite consistent. I built SubmitPro to do that part properly, and to flag
-              gaps instead of hiding them.&rdquo;
-            </blockquote>
-            <figcaption>
-              <strong>Nithin Maganahalli</strong>, founder. Recruiting across the US, UK, India and Dubai.
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section id="pricing">
-        <div className="wrap">
-          <h2 className="h2-left">Pricing</h2>
-          <p className="lead-left">Every account starts with 10 free submittals and no card. Pay yearly and get 2 months free. Sales tax is added where it applies.</p>
-          <PricingPanel />
-        </div>
-      </section>
-
-      <section id="faq" className="band">
-        <div className="wrap faq-wrap">
-          <h2 className="h2-left">Questions recruiters ask</h2>
-          <div className="faq">
-            {FAQ.map((f) => (
-              <details key={f.q} className="faq-item">
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
+        <section className={s.section}>
+          <div className={s.wrap}>
+            <Reveal className={s.final}>
+              <h2>Try it on your next submittal</h2>
+              <p>10 free submittals and no card. If it doesn&apos;t save you time, you&apos;ve lost nothing.</p>
+              <MagneticLink href="/sign-up">Create your first submittal free</MagneticLink>
+            </Reveal>
           </div>
-        </div>
-      </section>
-
-      <section>
-        <div className="wrap">
-          <div className="final">
-            <h2>Try it on your next submittal</h2>
-            <p>10 free submittals and no card. If it doesn&apos;t save you time, you&apos;ve lost nothing.</p>
-            <Link className="btn" href="/sign-up">
-              Start free
-            </Link>
-            <p className="fine">
-              Questions? Email <a href="mailto:support@submitpro.io">support@submitpro.io</a>
-            </p>
-          </div>
-        </div>
-      </section>
-
+        </section>
       </main>
 
-      <SiteFooter />
+      <footer className={s.footer}>
+        <div className={`${s.wrap} ${s.footInner}`}>
+          <Logo />
+          <span>© 2026 SubmitPro, a Pridus Global product</span>
+          <nav aria-label="Legal">
+            <Link href="/pricing">Pricing</Link>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
+            <a href="mailto:support@submitpro.io">Support</a>
+          </nav>
+        </div>
+      </footer>
       <ScrollReveal />
-    </>
+    </div>
   );
 }
