@@ -99,13 +99,15 @@ export default function Home() {
               </Reveal>
               <Reveal delay={0.05}>
                 <h1>
-                  The submittal your client reads first, <span className={s.h1Soft}>ready in about 30 seconds.</span>
+                  Submittals that make the case for your candidate,{" "}
+                  <span className={s.h1Soft}>in about 30 seconds.</span>
                 </h1>
               </Reveal>
               <Reveal delay={0.12}>
                 <p className={s.lede}>
-                  Upload the candidate&apos;s resume and paste the job description. SubmitPro checks every must-have,
-                  flags gaps instead of hiding them, and writes a client-ready submittal under your agency&apos;s name.
+                  You&apos;ve picked the candidate. Upload their resume and paste the job description. SubmitPro maps
+                  the resume to every requirement, flags gaps honestly, hides or shows contact details as you choose
+                  and puts your agency&apos;s name on it.
                 </p>
               </Reveal>
               <Reveal delay={0.18} className={s.ctaRow}>
@@ -140,18 +142,23 @@ export default function Home() {
               <h2>How it works</h2>
               <p>Three steps. Nothing to install.</p>
             </Reveal>
-            <ol className={s.steps}>
-              {[
-                ["Upload the resume", "PDF or Word, in any layout."],
-                ["Paste the job description", "SubmitPro picks out the must-haves and checks the candidate against each one."],
-                ["Send a branded submittal", "Fit summary, requirements matched and gaps flagged, under your logo."],
-              ].map(([t, d], i) => (
-                <Reveal key={t} delay={i * 0.1} className={s.step}>
-                  <span className={s.stepNum}>{i + 1}</span>
-                  <h3>{t}</h3>
-                  <p>{d}</p>
-                </Reveal>
-              ))}
+            {/* Same steps and line-drawing motion as the original site */}
+            <ol className={`steps-line ${s.stepsLine}`} data-reveal>
+              <li>
+                <b>1</b>
+                <h3>Upload the resume</h3>
+                <p>PDF or Word, in any layout.</p>
+              </li>
+              <li>
+                <b>2</b>
+                <h3>Paste the job description</h3>
+                <p>SubmitPro picks out the must-haves and checks the candidate against each one.</p>
+              </li>
+              <li>
+                <b>3</b>
+                <h3>Send a branded submittal</h3>
+                <p>Fit summary, requirements matched and gaps flagged, under your logo.</p>
+              </li>
             </ol>
           </div>
         </section>
