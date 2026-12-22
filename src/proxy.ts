@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
 // Pages and APIs that need a logged-in recruiter.
@@ -21,7 +21,7 @@ function fromOtherSite(req: Request) {
   }
 }
 
-export default clerkMiddleware(
+const withClerk = clerkMiddleware(
   async (auth, req) => {
     if (isApi(req) && !isPublicApi(req) && fromOtherSite(req)) {
       return NextResponse.json({ error: "Requests from other websites are not allowed." }, { status: 403 });
@@ -33,6 +33,18 @@ export default clerkMiddleware(
   // Signed-out visitors go to SubmitPro's own (dark) sign-in page
   { signInUrl: "/sign-in", signUpUrl: "/sign-up" },
 );
+
+// Preview copies of the site on Vercel have no sign-in keys. There, the public pages still work and
+// everything behind a login is simply closed, instead of the whole site failing.
+const hasClerkKeys = Boolean(process.env.CLERK_SECRET_KEY && process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
+
+export default function proxy(req: NextRequest, ev: NextFetchEvent) {
+  if (hasClerkKeys) return withClerk(req, ev);
+  if (isProtected(req) && !isOpenApi(req)) {
+    return new NextResponse("Not available on this preview.", { status: 404 });
+  }
+  return NextResponse.next();
+}
 
 export const config = {
   matcher: [
